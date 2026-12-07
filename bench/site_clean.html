@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>万维局浏览器 · 装在手机里的安卓浏览器 · 单文件内嵌版</title>
+<style>
+/* 纯色兜底：先铺深底再叠渐变，所有文字显式给色，不支持渐变的查看器也不会白字落白底 */
+:root{--bg:#0f1420;--card:#182033;--card2:#1e2940;--line:#31405e;--text:#e8eef8;--sub:#a9b8d0;--accent:#7cf9ff;--ok:#7ee2a8;--no:#f3a6a6;--code:#101826;--btn:#4b7cff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#0f1420;color:#e8eef8}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Huawei Hei","Microsoft YaHei",sans-serif;
+  background:#0f1420;
+  background-image:linear-gradient(160deg,#1a2140 0%,#0f1420 55%,#101a2e 100%);
+  color:#e8eef8;line-height:1.7;-webkit-text-size-adjust:100%;padding-bottom:40px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+header{background:#141c30;color:#e8eef8;padding:30px 16px 26px;text-align:center;border-bottom:1px solid #31405e}
+header .logo{font-size:38px;line-height:1}
+header h1{color:#e8eef8;font-size:27px;margin:8px 0 6px;letter-spacing:.5px}
+header p{color:#a9b8d0;font-size:14px;margin:0 0 12px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.badge{background:#1e2940;color:#cfe0ff;border:1px solid #31405e;border-radius:999px;padding:4px 11px;font-size:11.5px}
+h2{color:#7cf9ff;font-size:19px;margin:30px 0 12px;padding-left:10px;border-left:3px solid #4b7cff}
+h3{color:#e8eef8;font-size:15px;margin:16px 0 6px}
+p{color:#e8eef8;font-size:14px;margin:8px 0}
+.sub,.note{color:#a9b8d0;font-size:12.5px}
+.card{background:#182033;color:#e8eef8;border:1px solid #31405e;border-radius:14px;padding:16px;margin:12px 0}
+.hero{background:#1e2940}
+.hero p,.hero li,.card p,.card li{color:#e8eef8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.item{background:#182033;border:1px solid #31405e;border-radius:12px;padding:12px}
+.item b{display:block;color:#e8eef8;font-size:14px;margin-bottom:5px}
+.item span{display:block;color:#a9b8d0;font-size:12.5px;line-height:1.6}
+.item .yes{color:#7ee2a8}
+.item .no{color:#f3a6a6}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border-radius:11px;
+  font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid #31405e;
+  background:#243251;color:#e8eef8;text-align:center}
+.btn.primary{background:#4b7cff;color:#ffffff;border-color:#4b7cff;font-size:15px;flex:1;min-width:210px}
+.btn.ghost{background:#1e2940;color:#e8eef8}
+.btn.small{font-size:12.5px;min-height:40px;padding:8px 12px;flex:1}
+.btn:active{opacity:.8}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input[type=text]{width:100%;min-height:44px;background:#101826;color:#e8eef8;border:1px solid #31405e;
+  border-radius:10px;padding:9px 12px;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#101826;color:#7cf9ff;
+  border-radius:6px;padding:2px 6px;font-size:11.5px;word-break:break-all}
+pre{background:#101826;color:#e6edf3;border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+dl.kv{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin:10px 0;font-size:13px}
+dl.kv dt{color:#a9b8d0}
+dl.kv dd{color:#e8eef8;margin:0;word-break:break-all}
+.callout{border-radius:11px;padding:11px 13px;font-size:13px;margin:10px 0}
+.callout.ok{background:#16352a;color:#7ee2a8;border:1px solid #2f6b4d}
+.callout.warn{background:#332418;color:#f3c9a0;border:1px solid #6b4a2f}
+.gate{display:none;background:#332418;color:#f3c9a0;border:1px solid #6b4a2f;border-radius:12px;padding:12px;margin:12px 0}
+.gate p,.gate .sub{color:#f3c9a0}
+details.more{background:#182033;border:1px solid #31405e;border-radius:12px;padding:0 14px;margin:10px 0}
+details.more summary{cursor:pointer;padding:12px 0;color:#7cf9ff;font-size:14px;font-weight:600}
+details.more[open] summary{border-bottom:1px solid #31405e}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99;align-items:center;justify-content:center;padding:16px}
+.modalbox{background:#182033;color:#e8eef8;border:1px solid #31405e;border-radius:16px;padding:18px;max-width:460px;width:100%}
+.modalbox p,.modalbox .sub{color:#e8eef8}
+footer{text-align:center;color:#a9b8d0;font-size:12px;margin-top:34px;padding-top:18px;border-top:1px solid #31405e}
+footer p{color:#a9b8d0;font-size:12px}
+a.inline{color:#7cf9ff}
+@media (prefers-color-scheme: light){
+  html,body{background:#f5f7fc;color:#1b2436}
+  body{background-image:linear-gradient(160deg,#e8eeff 0%,#f5f7fc 55%,#eef3ff 100%);color:#1b2436}
+  header{background:#e8eeff;border-bottom-color:#c9d5ee}
+  header h1,header p,.card,.hero,.item,.modalbox{color:#1b2436}
+  :root{--bg:#f5f7fc;--card:#ffffff;--card2:#eef2fb;--line:#c9d5ee;--text:#1b2436;--sub:#52627e;--accent:#0b63c9;--ok:#177a4a;--no:#b33a3a;--code:#eef2fb}
+  h2,h3,.item b{color:#0b63c9}
+  p,.hero p,.card p,.item span,.sub,.note,.item b,.modalbox p,.modalbox .sub,dl.kv dd{color:#1b2436}
+  .card,.item,.modalbox,details.more{background:#ffffff;border-color:#c9d5ee}
+  .hero,.btn.ghost,.badge{background:#eef2fb;color:#1b2436;border-color:#c9d5ee}
+  .btn{background:#eef2fb;color:#1b2436}
+  .btn.primary{background:#2f6bdf;color:#ffffff;border-color:#2f6bdf}
+  code,pre,input[type=text]{background:#eef2fb;color:#0b63c9}
+  a.inline{color:#0b63c9}
+  footer,footer p{color:#52627e}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌐</div>
+  <h1>万维局浏览器</h1>
+  <p>装在手机里的安卓浏览器 · 打开网页、翻译、下载、看文件，随手就能用</p>
+  <div class="badges">
+    <span class="badge">官方下载 · v{{VER}} · 单文件内嵌版</span>
+    <span class="badge">Android 4.1+（minSdk 16）</span>
+    <span class="badge">V1+V2+V3 签名，覆盖安装不换证书</span>
+    <span class="badge">无需注册登录</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="gate" id="envGate">
+    <span id="envGateMsg"></span>
+    <div class="btns" style="margin:8px 0 0">
+      <button class="btn ghost small" id="btnCopyPage" type="button">复制本页地址</button>
+      <button class="btn ghost small" id="btnCopyDirect" type="button">复制 APK 直链</button>
+    </div>
+    <div id="gateMsg" class="sub"></div>
+  </div>
+
+  <div class="card hero">
+    <h2 style="margin-top:0">↓ 立即下载</h2>
+    <p><strong>安装包已内嵌在本页</strong> · {{APK_MB}} MB · 不依赖同目录、不用网盘、不用登录。点一下就在浏览器里还原成真正的 APK 再触发下载。</p>
+    <div class="btns">
+      <button class="btn primary" id="btnEmbed" type="button">↓ 立即下载 万维局浏览器.apk</button>
+      <button class="btn ghost" id="btnSrc" type="button">↓ 下载全部源码（ZIP）</button>
+    </div>
+    <div class="callout ok" id="embedOk">安装包已内嵌并校验通过 · {{APK_SIZE}} B · SHA-256 见下方，逐字节一致。</div>
+    <div id="embedMsg" class="sub"></div>
+    <div id="srcMsg" class="sub"></div>
+    </div>
+    <p class="sub">源码<strong>不铺在本页</strong>：只以内嵌 ZIP / 同目录直链提供，想看代码点上面的「下载全部源码」取走解压即可。这一页是官网，不是源码阅读器。</p>
+    <p class="sub">ZIP 里含 <strong>NovaIDE-全源码_修复版.txt</strong>（75 个文件 · 随包内置）：解压出来直接转发给别人就能还原完整工程，不用在手机里导入；装好 App 也可以在「🧩 插件」里点「取出源码包」直接存到下载目录。</p>
+    <p class="sub">另外还编译好了 <strong>NovaIDE-release.apk</strong>（完整可安装 IDE，不是源码工程）：装好浏览器后打开菜单第 49 项「📦 NovaIDE 完整包」，点「直接安装」交给系统安装器，或取出到下载目录转发给别人装。源码包 ZIP 里也带了这一个 APK。</p>
+  </div>
+
+  <h2>下载方式</h2>
+  <div class="card"><h3 style="margin-top:0">🔍 打开文件里贴代码搜寻 + JS/HTML/CSS 报「哪行怎么错了」（v0.125）</h3><p class="sub"><b>「打开文件」页里真有搜索了</b>：<code>FileActivity</code> 顶部加主按钮、<code>ViewerActivity</code> 工具行加「🔍 贴代码搜 + 查语法」（带当前文件路径）、主菜单复用 0.123 下线空出来的 case 60 加「🔍 代码搜索 / 语法检查」（仍是单独 add，不动 rawItems 的 i→case 映射，不重演 0.48 索引错位）。新增「代码搜索」面板 <code>CodeSearchActivity</code>：一个输入框贴代码 / 文本，可切「自动识别 / JS / HTML / CSS / 纯文本」、范围「当前文件 / 全部文件」、大小写开关；结果区给<b>文件名 + 第几行 + 原文</b>，命中文件可直接点开，查看器把命中词<b>标黄并滚到第一处</b>（<code>SpannableString</code> + <code>ScrollView.scrollTo</code>）。报告可复制、可存成一份 TXT。</p><p class="sub"><b>搜寻是字面匹配，不是正则</b>：<code>CodeSearch</code> 纯 Java，贴一段代码里的 <code>. * ( )</code> 不会被当正则元字符炸掉；多行查询优先找<b>整段连续匹配</b>（按行去首尾空白比较，容忍缩进差异），整段找不到再退回按其中任意一行找单行命中并如实标注。扫公共下载 / App 私有目录 + 一层子目录，二进制（控制字符 &gt; 5%）与超 2 MiB 文件<b>逐项写明跳过数量</b>，最多 200 文件 / 200 命中，到上限如实写「后面没扫」，不假装全找完了。</p><p class="sub"><b>JS / HTML / CSS 写错报「哪行怎么错了」</b>：新增 <code>CodeLint</code>（纯 Java 词法 / 结构检查器，不联网、不引第三方库、JVM 与 ART 都能真跑）。<b>JS</b>：括号 <code>() [] {}</code> 没闭合 / 多了一个 / 闭合顺序反了、<code>' " </code>字符串与 <code>`</code> 模板没闭合、<code>/*</code> 注释没关、<code>if ()</code> 空条件；字符串里 / 注释里 / 正则字面量里的括号<b>不误报</b>。<b>HTML</b>：标签没关、闭合顺序反了（写明先关谁）、多了闭合标签、属性引号没闭合、标签 <code>&gt;</code> 没闭合、<code>&lt;!--</code> 没关；<code>&lt;script&gt;</code> / <code>&lt;style&gt;</code> 内容抽出来按<b>内嵌行号映射</b>再查 JS / CSS。<b>CSS</b>：花括号没闭合、<code>{</code> 前缺选择器、声明缺冒号 / 缺属性名 / 缺值、注释引号没闭合；<code>@media</code> 嵌套与 <code>url(data:…;base64,…)</code> 里的分号<b>不误报</b>。自动识别按特征打分（HTML 优先，含 script 仍判 HTML），判错可手动指定。</p><p class="sub"><b>如实边界写进每条报告</b>：这是轻量词法 / 结构检查，<b>不是 ESLint / 完整语法解析器 / 浏览器编译器</b>；不查变量未定义、不查运行时错误、不查 HTML5 语义、不查 CSS 属性值合法性、不查 JS 正则字面量内部 / 模板 <code>${}</code> 内部 / SCSS 嵌套。没报错不等于代码一定能跑。0.123 那个「区域平均色号」已按 0.124 整体下线，本版没有复活，三个类仍不存在。</p></div>
+
+  <div class="card"><h3 style="margin-top:0">📎 网页上传从根上修好 · 菜单新增项撤掉（v0.145）</h3><p class="sub"><b>0.143 / 0.144 两次都判偏了</b>。截图右下角没有「✅ 文件选择已由万维局接管」状态条，说明 0.144 的桥<b>根本没执行</b>：<code>maybeInjectGhAssist()</code>（网页上传桥唯一注入点）排在 <code>onPageFinished</code> 里 <code>if (hotSafe) { ...; return; }</code> <b>之后</b>，而 <code>hotSafe = Prefs.isSystem(this) || Prefs.autoFallback(this)</code> 默认 true（0.28 默认安全模式）—— 默认配置下这一行永远到不了，0.48 以来的 GitHub 网页助手注入其实也一直被这个 early return 挡着。</p><p class="sub"><b>更根本的真因，0.48 就写在注释里却没修</b>：这套发版环境的编译 <code>android.jar</code> 没有 <code>WebChromeClient.onShowFileChooser</code> / <code>FileChooserParams</code>（API 21+），App 从没实现过原生文件选择回调，父类默认实现返回 false —— <b>所有网页的 <code>&lt;input type=file&gt;</code> 点了都不弹系统选择器</b>。0.48 起用 JS 注入桥绕，桥一旦被 early return / 助手状态 / 翻译改写挡掉，就全盘失效。</p><p class="sub"><b>这版补真回调</b>：用编译期桩 <code>android/webkit/WebChromeClient$FileChooserParams</code>（Java 源码类名可含 <code>$</code>，字节码描述符与 framework 完全一致）让 ecj 写出<b>不加 @Override、但签名与真机 WebView 同构</b>的 <code>onShowFileChooser</code>。真机 framework 正常回调，弹系统 <code>ACTION_GET_CONTENT</code> 选择器、支持多选与 accept 类型，结果在 <code>onActivityResult</code> 用 <code>ClipData</code> 收集 <code>Uri[]</code> 交还 WebView；取消 / 异常一律 <code>onReceiveValue(null)</code>，否则 file input 会永久卡住。桩只进编译 classpath 与 D8 <code>--lib</code>，<b>不进 dex</b>。<b>不受任何注入门禁影响</b>：不走 <code>onPageFinished</code>，安全模式 / 纯净模式 / 翻译 / SPA 客户端导航都挡不住；顺带修好<b>所有网站</b>的网页上传。0.144 那套 <code>webUploadBridgeJs()</code> 整段删除。</p><p class="sub"><b>菜单里那两个新增项撤了</b>：0.143 的「⬆ GitHub 上传文件 / 令牌直连」、0.144 的「🌐 GitHub 网页上传」连同 case 67 / 68 与「GitHub 轻加载状态」页直达按钮全部移除，菜单回到 0.142 状态。网页上传本来就该在网页里点，不需要 App 另开入口。<b>「开了权限也没用」讲清</b>：<code>SitePerms.FILE</code> 是 App 内站点权限开关，<b>不是 Android 运行时权限</b>，本来不弹系统授权框；0.144 默认改成 ON，这版在原生回调里检查它，关了明确提示。修好后点「choose your files」弹的是<b>系统文件选择器</b>。<b>翻译不再碰上传页</b>：截图里「or choose your files」是逐词机翻，改写 DOM 会动到隐藏 file input 与 <code>label[for]</code>；<code>TranslateGate.uploadPage()</code> 内置让 github.com 的 <code>/upload/</code> 与 <code>/new/</code> 保留原文，只在内存判定、不写进作者自填白名单。</p><p class="sub"><b>如实边界</b>：需真机 framework API 21+；低于 21 的设备父类没有该方法，网页上传仍不保证，不假装覆盖。D8 已用含桩 <code>--lib</code> 真跑通过，dex 内确认含回调描述符。沙盒无 WebView 真机、对 GitHub 实测 403，弹选择器与回传只做了编译链路 + 桩真跑验证，没假装联网上传成功。</p></div>
+  <div class="card"><h3 style="margin-top:0">🌐 GitHub 网页上传修好 · 不是令牌直连（v0.144）</h3><p class="sub"><b>0.143 判偏了</b>：作者要的是<b>打开 <code>github.com</code> 登录、在网页里点 Add file → Upload files</b>，不是 App 内的令牌直连面板。0.120 把菜单「GitHub 小白助手」换成 HTML 小白教程时，<code>onPageFinished</code> 里文件选择桥的注入门禁 <code>if (ghAssistMode &lt; 0 &amp;&amp; ghFlow == FLOW_NONE) return;</code> 从此永远为真 —— <code>fileBridgeJs()</code> 只在助手激活时下发，网页侧<b>根本没有桥</b>，<code>&lt;input type=file&gt;</code> 点了不弹系统选择器。</p><p class="sub"><b>「开了权限也没用」的真因</b>：<code>SitePerms.FILE</code>（「📎 选择本机文件（网页上传）」）旧版<b>默认 OFF</b>，而权限检查写在 <code>FileBridge.pick()</code> 里，只有网页 JS 调 <code>WWJFile.pick()</code> 才走到 —— 桥没注入，开不开都白开。0.144 改成默认 ON。还有一层：旧桥 <code>if(!e.isTrusted)return</code> 且只认 <code>e.target.tagName==='INPUT'</code>；GitHub 上传页是 React，用 <code>input.click()</code>（isTrusted=false）加 label / 自定义按钮，即使注入了旧桥也会把点击全丢掉。</p><p class="sub"><b>这版做法</b>：新 <code>webUploadBridgeJs()</code> 放在判空<b>之前</b>、对 github.com 主域无条件注入（不注入 githubassets / raw 等 CDN 响应），与助手状态完全解耦；去掉 isTrusted 硬门槛、target 放宽到 label[for] / closest / 页面唯一 file input、450ms 防重入；<b>不自动点按钮、不自动填内容、不自动提交</b>，作者自己走完整网页流程。右下角给可见「📎 选本机文件（App 接管）」兜底按钮与状态条；菜单新增「🌐 GitHub 网页上传」，0.143 令牌面板改名「不打开网页 · 另一条路」保留。</p><p class="sub"><b>大小与回灌</b>：网页上传分支上限 2 MiB → <b>25 MiB</b>（GitHub 官方网页端单文件上限），<code>__wwjFileBegin / Push / Done</code> 分段回灌 256 KiB/块，拼回 File 塞 <code>input.files</code> 并派发 change + input；提示改成「请在网页里点 Commit changes」，不再谎称 App 自动提交。<b>如实边界</b>：这套发版环境的编译 android.jar 没有 <code>WebChromeClient.onShowFileChooser</code>（API 21+），只能走注入桥；25 MiB 回灌会在网页侧同时持有 Base64 串与 File 对象，超大文件可能因内存失败，失败如实报错；令牌直连仍 2 MiB。沙盒对 GitHub 实测 403，桥用 <code>node --check</code> + JVM 分段等价真跑验证，没假装联网上传成功。</p></div>
+  <div class="card"><h3 style="margin-top:0">⬆ GitHub 上传文件入口恢复 · 错误不再静默（v0.143）</h3><p class="sub"><b>不是令牌坏了，是入口被 0.120 一起删了</b>：0.120 把菜单第 38 项「GitHub 小白助手」换成「📖 HTML 小白教程」时，<code>tokenDialog()</code> / <code>pagesDialog()</code> / <code>publishSiteDialog()</code> 三个对话框全变成<b>零调用的死代码</b>；底层 <code>GitHubApi.putFile()</code> → <code>REQ_API_FILE</code> → <code>apiUpload()</code> 链路其实完好，但菜单里只剩「GitHub 轻加载状态」一个诊断页，作者根本进不去上传面板，用户名与仓库名原先也只能在已下线的助手面板里填。</p><p class="sub"><b>入口恢复</b>：菜单追加「⬆ GitHub 上传文件 / 令牌直连（原助手入口）」（动作号 67，沿用 0.116 起末尾追加、不动 rawItems 映射的安全做法）；轻加载页加同款直达按钮；<code>tokenDialog()</code> 改成<b>自包含面板</b>，用户名 / 仓库名 / 访问令牌一处填、一处存。</p><p class="sub"><b>新 <code>GitHubUpload</code> 准入检查</b>：发请求之前就把空令牌 / 令牌格式不对 / owner·repo 非法 / 路径 <code>..</code> 与绝对路径 / 超过 2 MiB 逐条讲清原因；401 / 403 / 404 / 409 / 422 / 429 / 断网 / 5xx 各给可动手的 GitHub 场景建议，不再只甩一句「提交文件失败」。<b>静默坑</b>：<code>putFile()</code> 旧版把取 sha 的 GET 异常全吞掉，令牌没权限、断网也照样盲目 PUT；现在<b>只把 404 当新文件</b>，其余一律透传真因。Base64 改用自研纯 Java，<code>apiBase</code> 可注入，本地 mock HTTP 真跑「GET sha 404 → PUT 201」全链路，逐项核对方法 / 路径 / Bearer / JSON 头 / Base64 解码 == 原字节。</p><p class="sub"><b>如实边界</b>：写文件（PUT <code>/repos/{owner}/{repo}/contents/{path}</code>）<b>必须走 REST API 且带令牌</b>；纯 GET 爬虫（0.139 起全链路不请求 <code>api.github.com</code>）只能读、不能写，两者互不冲突。免令牌网页全自动需要作者已在 App 内登录 GitHub。沙盒对 GitHub 域名实测 403，上传验证全用本地 mock，不假装联网成功。</p></div>
+  <div class="card"><h3 style="margin-top:0">🧩 作者 UI 优化版 TXT 合并 · 热更新补丁修 bug · 爬虫零 API（v0.142）</h3><p class="sub"><b>以作者这份 <code>万维局浏览器_源码_UI优化版.txt</code>（210 文件 / 0.132 基线 + UI 设计优化 0.134 + 性能提速 0.135 + 热更新补丁 0.140）为增量基线</b>：逐文件核对，199 个 java 只是开头空行差异、内容本来就是同一份源码；作者真实改动的 6 个文件原样并入 —— <code>GitHubSpiderActivity.java</code>（UI 大改版：卡片分区 / 语义色 / 间距刻度 / 参数胶囊 / 确定进度 / 防重复点击 / 大正文查找）、<code>RepoCrawl.java</code>、<code>RepoQueueService.java</code>、<code>MiniJson.java</code>、<code>GitHubApi.java</code>、<code>GitHubSpider.java</code>。不重写、不重设计。</p><p class="sub"><b>热更新补丁里真正会挂的 bug 全修</b>：作者包缺 <code>RepoClone.java</code>（三处引用）、<code>PyCodeActivity.java</code>（爬虫页「交给内置 Py」入口）、<code>PyLite</code> / <code>PyRunner</code> / <code>PyLint</code> 等 8 个类；Manifest 还停在 0.132、少注册三个组件。现在全部补齐，<b>216 个 java 分批 ecj 全量真编译 0 错误</b>。作者版缺的 0.139 / 0.140 / 0.141（爬虫不调 API、ZIP 转 TXT 一个条目都不丢、翻译白名单与网址黑名单、零依赖完整日常 Python）也全部合入，Changelog 补齐到 142 版。</p><p class="sub"><b>爬虫不要 API</b>：爬虫页头部「抓 GitHub REST / <code>/search/repositories</code>」过时注释改成「全链路不调官方 API」；爬虫链路真发请求只到 <code>github.com</code> 主页、<code>codeload.github.com</code> 整包、<code>raw.githubusercontent.com</code> 兜底，搜索与用户走网页 <code>embeddedData</code>，<code>api.github.com</code> 一次都不请求。<code>GitHubApi.java</code> 是「令牌直连发布 Pages」的独立功能，<b>不属于爬虫、不会被爬虫页调用</b>，保留并如实标注。</p><p class="sub"><b>歧义指代统一为「作者」</b>：源码 / 日志 / README / 官网里所有对话式的「你 / 我」（原对话式人称指代，共 265 处、48 个 java 文件 + 2 份文案）统一成「作者」；<b>词库 / 整句译文 / 古文原文 / HTML 教程例句 / UI 词条对照 / 隐私政策</b>里的「你 / 我」保留 —— 那是语言数据与产品文案，不是指代歧义，换掉会破坏翻译映射。</p></div>
+  <div class="card"><h3 style="margin-top:0">📄 ZIP 转 TXT · 一个条目都不丢（v0.141）</h3><p class="sub">按「<b>二进制作者不能丢掉，半截也不能丢掉，目录节点也是，超大也是</b>」，0.140 的「逐条写明原因跳过」<b>全部作废</b>。</p><p class="sub">· <b>目录节点也成段</b>：占一个编号，块头照给「第 N 段 + 代码名字」，正文写「目录节点 · ZIP 内没有文件字节 · 完整保留」，目录清单里也列出来。<br>· <b>二进制完整字节收进 TXT</b>：不跳过、不塞乱码，用自研 Base64 把<b>原始字节一个不少</b>写进纯文本（每 76 字符换行，段首标解码方式），按行拼接解码即可还原原文件；PNG / dex / so / 图片一律照收。<br>· <b>超大不截断</b>：取消单文件 8 MiB 与累计 64 MiB 两个上限，全量读全量写，只标「超大 · 已全量收进、未截断」。<br>· <b>半截 / 尾部损坏的 ZIP</b>：<code>ZipInputStream</code> 只读本地条目头、中央目录被砍时照样读全不抛异常，旧版会「看起来完整」地骗过去；现在主动查 EOCD（<code>PK 05 06</code>）魔数，缺了如实标「尾部不完整、不假称 ✅」，但<b>已解析到的条目与字节全收</b>；单条目中途断流也把已读字节全收并标「半截」。真机 <code>ZipFile</code> 打不开截断包自动回退流式，同样不丢。</p><p class="sub">统计改成「<b>丢弃 0 条</b>」恒 0、段数 == 条目数；目录清单每行补类型（目录节点 / 二进制 · Base64 完整保留 / 超大 / 半截 / 文本）。带目录 / 不带目录、目录在最开头、每段第几段 + 代码名字、分页不截断、存一份 UTF-8 TXT 全部保持 0.140 行为；0.122 平铺导入原样保留。</p><p class="sub"><b>如实边界</b>：Base64 段体积约为原文件 4/3；加密条目仍解不出并会写明；RAR 专有压缩不支持；超大 ZIP 会占较多内存，真机内存不足会明确报错而不是悄悄丢；不执行源码、不联网、不建子目录。<code>Test145</code> 真跑：14 字节二进制 Base64 解码逐字节一致、9 MiB 超大全量收进且后面条目不被挤掉、尾部砍 90 字节的 ZIP 如实标不完整但 4 条全收、两模式各 6 段 0 丢弃、787 页拼回 == 全文、写盘逐字节一致。</p></div>
+  <div class="card"><h3 style="margin-top:0">📄 ZIP 转 TXT · 不用解压直接看完整（v0.140）</h3><p class="sub"><b>打开 ZIP 就直接显示完整正文</b>：不再先甩一屏「容器条目」清单、不用点解压 / 导入。<code>ZipToTxt</code> 后台逐条真读，分页显示，<b>所有页拼回来就是未截断的全文</b>（每页 12000 字，顶部写「第 x / y 页 · 全文 N 字」）。真机走 <code>ZipFile</code> 随机访问，不把整个 ZIP 灌进内存；JVM 走 <code>ZipInputStream</code> 真跑。</p><p class="sub"><b>目录在最开头（目录清单）</b>：头部先写文件名 / 模式 / 条目数 / 收录段数 / 跳过数，再逐行列「第 N 段 + 代码名字 + 大小 + 编码」，跳过项也逐条写明原因，之后才是正文。<b>带目录 / 不带目录可一键切</b>：带目录显示 ZIP 内相对路径 <code>src/main/Main.java</code>；不带目录只显示文件名 <code>Main.java</code>，重名自动 <code>Main-2.java</code>，全文不写任何路径。<b>两种模式每段前都标「第 N 段 + 代码名字」</b>，块头形如 <code>##### 第 3 段 · docs/中文.md #####</code>。</p><p class="sub">工具行新增「📄 ZIP 转 TXT（完整）」「🔀 带目录 / 不带目录」「💾 存成 TXT」；存出来是<b>一份 UTF-8 纯 TXT</b>（不建子目录），文件管理器 / AI 都能直接解析。<b>如实边界</b>：UTF-8 严格解码、失败试 GBK 并标出编码；二进制 / 目录节点 / 超大 / 半截逐条写明原因跳过，只有 0 漏 0 失败才标 ✅ 完整；DEFLATED / STORED 都解，加密条目与 RAR 专有压缩不支持；不执行源码、不联网、不建子目录；APK 仍按 0.129 收敛成安装包信息页。0.122 的 <code>SourceFlat</code> 平铺导入原样保留、两种口径并存。</p></div>
+  <div class="card"><h3 style="margin-top:0">🕷 按「用户:仓库」标准 · 全链路不调官方 API（v0.139）</h3><p class="sub"><b>截图里那个 401 Bad credentials 不是「API 限制」</b>：0.138 的自动识别把 <code>123gly123:wwk-browser-app</code> 当成了搜索词，落到 <code>api.github.com/search/repositories</code>；而且 <code>MODE_REPO_PAGE</code> 还把 <code>apiBase</code>（真机 = <code>https://api.github.com</code>）直接当仓库主页基址，会去 GET <code>api.github.com/owner/repo</code>。0.139 两处都连根修掉。</p><p class="sub"><b>按作者给的标准</b>：<code>用户:仓库</code>（如 <code>123gly123:wwk-browser-app</code>）、<code>用户/仓库</code>、仓库主页 URL（含 htttps 笔误）三种写法一律判成<b>仓库完整代码爬取</b>——<code>RepoClone.parse</code> 把冒号归一成斜杠并写明「按作者给的标准」，<code>GitHubSpider.classify</code> 不再给这类输入产出搜索 / REST 仓库详情。</p><p class="sub"><b>整条爬虫不再请求 api.github.com</b>：搜索改走 <code>github.com/search?q=...&amp;type=repositories</code> 网页、用户名改走 <code>github.com/用户?tab=repositories</code> 网页，从 <code>react-app.embeddedData</code> 宽容抽仓库条目（<code>rowsFromHtml</code>），<code>webBase()</code> 统一推导主页 / <code>codeload.github.com</code> 基址，Accept 改 text/html、去掉 <code>X-GitHub-Api-Version</code> 头。<b>不再有 REST 60 次/小时、搜索 10 次/分钟额度</b>；403 / 429 文案改说网页侧频率保护。</p><p class="sub"><b>如实边界</b>：网页侧同样有频率保护（429）；私有仓库要 token；不执行 SPA 的 JS、不接浏览器自研 DNS 加速层；沙盒网关对 GitHub 域名实测 403，<code>Test143</code> 用本地 mock HTTP 真跑（冒号串第一跳仓库主页、第二跳 codeload 整包，请求清单无 <code>api.github.com</code> / <code>/repos/</code> / <code>/search/repositories</code>，结果无 401），抓不到就如实报错、不编造仓库内容。</p></div>
+  <div class="card"><h3 style="margin-top:0">🕷 完整代码爬取（非官方 API）+ 完整 Py + 翻译/网址黑白名单（v0.138）</h3><p class="sub"><b>0.137：不调 api.github.com。</b><code>RepoCrawl</code> 只 GET 仓库主页 HTML（抽 <code>react-app.embeddedData</code> 拿 ★ / fork / issue / 大小 / 语言 / 许可 / 更新时间 / 主题 / 默认分支）+ <code>codeload.github.com</code> 整包 ZIP（<code>java.util.zip</code> 自解，一次请求拿全量源码）+ <code>raw</code> 逐文件兜底，<b>没有 REST 的 60 次/小时限制</b>。支持 <code>htttps://github.com/jingyaogong/minimind</code> 这类笔误。仓库信息逐项列出来；完整代码平铺纯 TXT，不建目录、只写文件名+正文，重名 -2；二进制 / 超大 / 半截 / 404 逐条写明原因，只有整包 0 漏 0 失败才标 ✅ 完整。</p><p class="sub"><b>Python 一定要完整</b>：<code>PyLite</code> 真实现 import 内置模块（math/random/time/json/re/os.path/sys/string）、from-import、try-except-else-finally、raise、del、lambda、列表推导带 if、f-string、class+self+方法、属性赋值，补 abs/round/pow/bin/hex/ord/chr/isinstance/type/map/filter；<code>PyLint</code> 不再把已支持语法误报「不支持」。多功能 GitHub 模式、上限三档、「🐍 交给内置 Py」直接跑。<b>多仓库连续长时间爬取</b>：多行地址 → <code>RepoQueueService</code> 前台服务逐个真爬，每仓写一份 TXT 并发通知，结束汇总；Android 13+ 申请 <code>POST_NOTIFICATIONS</code>，仓库间 1.2 秒礼貌间隔。</p><p class="sub"><b>0.138：翻译真的能关。</b>旧版关总闸没清 <code>translateSticky</code>，<code>onPageFinished</code> 的 sticky 分支每页重新注入 → 作者「一直点关闭却还翻」。现在 <code>TranslateGate</code> 是所有注入分支唯一入口，<code>master</code> 关或命中白名单就一行 JS 都不注入，页面保留原文；关一次同时清 sticky / autoZh / 译文。<b>🈲 翻译白名单</b>：网址 / 域名 / 后缀（.com、cn）/ 前缀，加进去的站一律不翻。<b>🚫 网址黑名单（<code>WebBlack</code>）</b>：同样支持某网址 / 域名 / 后缀（com、cn）/ 前缀，<b>默认 .xxx 成人网址</b>；地址栏与主文档导航都拦，给写明「命中哪条 + 怎么删」的拦截页，不静默白屏、不改 DNS。如实：后缀写 com 会连 github.com 一起拦，页面提示范围很广并给删除出口。</p><p class="sub"><b>如实边界</b>：沙盒网关对 github.com 实测 403，整条链路用<b>本地 mock HTTP + 真 ZIP 字节</b>真跑，抓不到就如实报错、不编造仓库内容；网页侧也有频率保护（429），队列自带退避；不执行 SPA 的 JS、不接浏览器自研 DNS 加速层；第三方 C 扩展（numpy/requests）走可选外部 CPython 或 NovaIDE 云构建，本机不编 .so；部分 ROM 划掉后台仍会回收前台服务，已完成的那几份不丢，回来再排剩下的即可。</p></div>
+  <div class="card"><h3 style="margin-top:0">🕷 GitHub 爬虫 + 零依赖 Py（v0.136）· 以作者修过 bug 的源码为基线</h3><p class="sub"><b>基线换成作者给的 <code>万维局浏览器_源码_UI优化版.txt</code></b>：解析 205 个文件落盘、<b>全量 ecj 重编通过</b>；作者新增的 <code>HttpStatus</code>（把 HTTP 403 / 429 翻成人话 + 建议）、UI 设计优化、性能提速、注释中性化全部保留，不拿旧副本覆盖。零依赖 Py 三件套补回来，Python 查错改成自包含 <code>PyLint</code>，<b>不碰作者改过的 CodeLint</b>。</p><p class="sub"><b>GitHub 爬虫</b>：菜单「🕷 GitHub 爬虫」。<code>GitHubSpider</code> 纯 Java 可 JVM 真跑，四种输入自动识别：<code>owner/repo</code> → 仓库详情 + 文件列表；<code>owner</code> → 该用户仓库；搜索词 → <code>/search/repositories</code>；https 直链 → 原样抓正文。自研 <code>MiniJson</code> 解析（不引 org.json / Gson），逐条列名字 / 描述 / star / 语言 / 更新时间 / 链接。<b>复用作者修的 HttpStatus</b>：403 / 429 不再甩四个字符，直接给「人话 + 本小时剩余次数 + 重置时间 + 下一步」。token 可选，只进本次请求头，不落盘 / 不打印 / 不上报。</p><p class="sub"><b>两个需求串起来</b>：「🐍 交给内置 Py」把爬到的结果 <code>toPyScript()</code> 变成一段 PyLite 能直接跑的 Python（算总 star、逐条打印），<b>手机没装 QPython / Pydroid / Termux 也照跑</b>；<code>PyCodeActivity</code> 加 <code>EXTRA_TEXT</code> 接收脚本，打开即跑。页面按作者的 UI 口径：外层 ScrollView、固定 px 字号、按钮横排可横滑。</p><p class="sub"><b>如实边界</b>：未认证 60 次/小时、搜索 10 次/分钟，私有仓库要 token；只取 REST / 静态正文，<b>不执行 SPA 的 JS</b>；走系统 HttpURLConnection，<b>没接浏览器自研 DNS / 多连接加速层，不谎称加速</b>；本发版沙盒网关对 api.github.com 实测 403，JVM 回归用 <b>本地 mock HTTP 服务</b>真跑 200 / 403 / 429 / 限流头，抓不到就如实报错、不编造数据。</p></div>
+  <div class="card"><h3 style="margin-top:0">🐍 手机没装任何外部 App，也能运行 Py（v0.134）</h3><p class="sub"><b>能，零外部依赖照跑</b>。上一版把「完整 CPython 用外部转发」写得太重，读着像「没装 QPython / Pydroid / Termux 就跑不了」——其实本机 <code>PyLite</code> 一直在，只是打开页面不自动跑、要点 ▶ 才出结果，看着像没有。这版：<b>进页面 / 打开 .py 文件先自动跑一遍</b>，状态栏直接写「✅ 本机内置 PyLite 已运行 · 没装任何外部 App 也照跑」，顶部第一行写明零依赖、断网可用；大 .py（&gt;32 KiB）自动走后台线程不卡界面。</p><p class="sub"><b>外部转发降级成可选增强</b>：按钮改「📤 可选：外部 CPython」，没检测到外部 App 时不再劝装，而是写「<b>不影响本机运行</b>，PyLite 已在上面跑出结果；想用 import / numpy 才需要装」。</p><p class="sub"><b>不是只改文案，内置子集真补厚了</b>：字典 <code>{'k': v}</code> / <code>d[k]=v</code> / <code>for k in d</code> / <code>keys() values() items() get() pop()</code>；列表与字符串切片 <code>a[1:3]</code> / <code>s[:2]</code>；字符串方法 upper lower strip lstrip rstrip split join replace startswith endswith find count isdigit；列表方法 append extend insert pop remove clear reverse sort count index；三元 <code>x if c else y</code>；内置 <code>enumerate zip any all reversed dict</code>。JVM 真跑 <code>d['c']=3</code> 后 <code>len(d)=3</code>、<code>'a,b,c'.split(',')</code>、<code>'-'.join(['x','y'])</code>、<code>[3,1,2].append(4).sort().reverse()</code>、<code>zip/enumerate/any/all/reversed</code> 全过。顺手修两个真 bug：字符串内容恰好是 <code>','</code> 时被当成逗号运算符（<code>split(',')</code> 会报错），字典下标被「下标要是整数」提前挡住。</p><p class="sub"><b>如实不变</b>：仍不是 CPython，<b>没编 .so、没内置完整解释器</b>，不支持 import / class / try / lambda / 异步 / numpy；外部 CPython 与 NovaIDE 云构建只是可选增强，不是本机运行的前置条件。</p></div>
+  <div class="card"><h3 style="margin-top:0">🐍 运行 Python · 离线子集 / 真并行 / 完整 CPython 怎么跑（v0.133）</h3><p class="sub"><b>能，但分三档如实说</b>。① <b>App 内离线真跑</b>：新增 <code>PyLite</code>（纯 Java，无 JNI / 无 .so / 无联网 / 无 NDK），支持 print / 赋值与增强赋值 / 整数浮点字符串布尔 None / 列表 / 算术比较 / <code>and or not</code> / <code>if elif else</code> / <code>while</code> / <code>for-in</code> / <code>def+return</code>（含递归）/ break continue pass / 注释 / 缩进块；内置 <code>print len range str int float abs min max sum round bool list sorted type</code>。JVM 真跑 <code>fib(6)=720</code>、累加 10、<code>2**5=32</code>、<code>7//2=3</code>；未定义变量 / 缺冒号 / <code>import</code> 都<b>带行号明确报错</b>，不静默跳过、不假装跑过。</p><p class="sub">② <b>并行也吃掉</b>：<code>PyRunner</code> 固定 4 线程池，<b>每份一个全新 PyLite 实例 + 独立 Env</b>（变量 / 输出 / 步数互不共享），单份 3 秒超时只 cancel 自己。页面「⏗ 并行 3 份」跑同一段三次，输出逐字一致才算不串状态；「🧪 自检」并行跑三份不同代码。如实：并行的是<b>任务</b>，不是把单段脚本改成多线程；PyLite 单线程、无 GIL。③ <b>完整 CPython</b>：Android 没有官方 CPython 构建，这套发版环境<b>也没有 NDK / clang，没把 CPython 编进 APK</b>（只说发版环境，不改 0.122「NovaIDE 能编 C++」的口径）。「📤 交给外部 Python」把 .py 经只读 FilesProvider 用 ACTION_SEND 转发给已装的 QPython / Pydroid 3 / Termux，<b>没装就如实列出来</b>，不代跑、不谎称回读输出。</p><p class="sub"><b>写错报第几行</b>：<code>CodeLint</code> 加 <code>py</code> 类型（自动识别 def / print / elif / 缩进 / True），查块头缺冒号、括号引号未闭合、缩进跳级、Tab 混空格、PyLite 不支持的关键字。0.125 代码搜索页语言列表加 Python；打开 .py 文件工具行直接多「🐍 运行 Python」按钮；菜单新增「🐍 运行 Python」。页面按 0.106 规矩：外层 ScrollView、固定 px 字号、按钮横排可横滑。</p><p class="sub"><b>不装的清单</b>：import / 第三方库 / numpy / class / 装饰器 / with / try / lambda / 切片 / 字典 / 生成器 / 异步 / 文件网络，App 内 PyLite 一律不支持，遇到会报「PyLite 不支持 X（第 N 行）」。要内置原生解释器，用 NovaIDE 云构建 / 本机 NDK 编 <code>libpython.so</code> 再集成，签名链（含 V4 伴随 .idsig）现成。</p></div>
+  <div class="card"><h3 style="margin-top:0">🎮 《万维战术》HTML → 可安装 APK / C++ 移植起点（v0.132）</h3><p class="sub"><b>先把概念拨正</b>：这份游戏是 <code>2,173,563 B</code> 单文件 HTML，CSS 约 0.3 MB、内嵌 JS 约 1.86 MB、5 个 <code>&lt;canvas&gt;</code>、<code>requestAnimationFrame</code> 驱动，摇杆 / 开火换弹 / 倍镜 / 雷达 / 爆破模式 / 训练场全在 JS 里。<b>「移植到 C++」是重写渲染 / 输入 / 游戏循环，不是把 HTML 转成 C++</b>。按 0.122 的口径 NovaIDE 能编 C++、V1/V2/V3 都实现了；这里说的「没 NDK」只指这套发版环境没有 clang / NDK。</p><p class="sub"><b>能装的 APK 已经做出来了</b>：<code>万维战术.apk</code>（692,681 B），独立包名 <code>com.wanwei.tactical</code>、<b>零权限</b>（离线单机，不申 INTERNET / 存储 / 通知）、整份 HTML 以 <code>assets/game.html</code> 逐字节内置、真 WebView 全屏加载，游戏逻辑一行不改。和浏览器<b>同一发布证书</b>、包名不同可共存；V1+V2+V3 用 <code>ApkVerifier</code> 真跑 <code>verified=true / v1=true / v2=true / v3=true</code>。装上去断网全屏可玩，按返回键退出。文件卡片与源码包里都能拿到它。</p><p class="sub"><b>C++ 移植给的是起点，不假装成品</b>：源码包 <code>native/</code> 下有 <code>tactical_native.cpp</code>（JNI + 实体 / 射线 vs 球命中 / 固定步长 / 触摸 / 开火）、<code>CMakeLists.txt</code>、<code>NativeBridge.java</code>、<code>README.md</code>；独立包已留 <code>WanweiPort.nativeAvailable()</code>，<code>System.loadLibrary</code> 用 try 包住，<b>没编出 .so 就如实回退 WebView，不崩</b>。<b>如实边界</b>：本环境没有 NDK / clang，<b>没有编出 libtactical.so，也没有把 1.86 MB JS 逐行重写</b>；用 NovaIDE 云构建 / 本机 SDK 或 Android Studio + NDK 编出 .so 放进 <code>jniLibs/&lt;abi&gt;/</code> 重签即可启用，签名链（含 0.122 的 V4 伴随 .idsig）现成。渲染层留空，不拿空壳冒充「已移植完成」。</p><p class="sub"><b>顺便优化浏览器</b>：菜单新增「🎮 万维战术」全屏入口；<code>GameActivity</code> 整屏真 WebView、KEEP_SCREEN_ON、沉浸全屏、返回键退出、不吃系统字体缩放；<code>WebChromeClient</code> 用 AlertDialog 兜底 <code>confirm()</code>（HTML 注释里自己写过全屏下原生 confirm 会被拦截），失败给可读原因；<b><code>file://</code> 与 canvas 游戏页显式进 noInject 名单</b>——旧版只靠 <code>url.startsWith("http")</code> 隐式挡，门槛一放宽就会把 HUD 中文翻成半吊子句子；打开本地 canvas 游戏 HTML 时工具行自动多「🎮 全屏运行游戏」按钮，不用再绕「保存 → 找运行 JS」。</p></div>
+  <div class="card"><h3 style="margin-top:0">📲 「直接安装」EACCES / 底部被上一次覆盖 / 能出哪种包（v0.131）</h3><p class="sub"><b>「下载不了」不是下载，是 EACCES</b>。真机弹窗原文 <code>/data/user/0/com.wanweiju.browser/files/shared/NovaIDE-release.apk: open failed: EACCES (Permission denied)</code>。真因：0.127 的 <code>Prefs.makeFilesReadOnly()</code> 把 <code>files/shared</code> 下所有文件 <code>setReadOnly()</code>；首次安装写进去的那份 APK 被设成只读后，第二次点「直接安装」仍用 <code>new FileOutputStream(f)</code> 覆盖写 → 系统直接 EACCES。另一半是「取出到下载目录」裸写公共 Download，Android 10+ 分区存储同样 EACCES（0.127 修了 <code>Store.exportPublic</code> 三级落盘，这个页面没接上）。</p><p class="sub"><b>这版修法</b>：<code>installApk</code> 先 <code>setWritable(true,false)</code> 放开上次留下的只读，写临时文件再原子替换，产物保持可读；<code>makeFilesReadOnly</code> 跳过 <code>NovaIDE-release.apk(.idsig)</code> 共享副本，从根上不复发。旧版 <code>grantUriPermission(getPackageName(), ...)</code> 把读权限<b>授给了自己</b>，等于没授；现在 <code>queryIntentActivities</code> 逐个授给能处理 ACTION_VIEW 的安装器，并补 ClipData。<code>takeOut</code> 改走三级落盘，<code>.idsig</code> 一起导出，失败自动回退并写明真实落点。</p><p class="sub"><b>「底下的都被上一次的覆盖了」两层都修</b>：本页根布局是 LinearLayout 直接 setContentView、TextView 用 <code>setTextSize(sp)</code>，系统「超大字体」一放大整列膨胀、底部被裁并与上一屏残留视觉叠在一起 → 包 ScrollView + 全页固定 px 字号；导出同名文件以前直接覆盖上一份 → <code>NovaShare.uniqueName</code> 自动 <code>NovaIDE-release-2.apk</code>，<b>底下的不再被上一次盖掉</b>。截图里 com.nova.ide 那个 ZIP 工作台底部层叠，是它自己的打包面板与 ZIP 面板没互斥：内置 <code>nova_ide.apk</code> 的 <code>index.html</code> 仍是「文件 / 打包」两面板旧副本，而 <code>css/app.css</code> / <code>js/zip.js</code> 已是 1.1.0 ZIP 工作台（引用 <code>zipList</code> 等 DOM）——<b>HTML 与 JS 不同步</b>。这轮没重打那个独立包，不假装已修。</p><p class="sub"><b>「底下这能出包」如实三档</b>：① 浏览器页底部「导入 ZIP / TXT 源码」「内置 ZIP / TXT 源码包」能导出平铺正文 TXT 与无目录 ZIP 源码包，不是编译产物；② NovaIDE「✍ APP 内手写打包」能出<b>可安装的 APK</b>（v1+v2+v3 全签名），但源码只写进 <code>assets/user/</code>，不在 App 内编译，装起来是 WebView 容器壳；③「☁ 云构建」默认端点是占位，没配 <code>nova.cloudEndpoint</code> 只会报「云构建端点不可达」，<b>出不了真正编译的包</b>，要真编译得自建服务（POST {files,entry,name} → {downloadUrl}）或本机备好 JDK / SDK。按 0.122 的纠正，页面文案仍写「本机可编译 C++ / V1 V2 V3 已实现」，这里只把「出的是哪种包」说清。</p></div>
+  <div class="card"><h3 style="margin-top:0">📄 「那 TXT 怎么办？只有 APK 才能没有」（v0.130）</h3><p class="sub"><b>作者这句是对的，收敛只该对 APK 生效</b>。先查清代码行为：<code>buildUi</code> 里 <code>final boolean apkMode = ApkGuard.isApkSub(sub)</code>，而 <code>sub</code> 对 TXT 是 <code>Fmt.kind()</code> 返回的「纯文本」（<code>refreshKind()</code> 只在 ZIP 容器时才调 <code>zipSubtype</code>）。<code>isApkSub("纯文本")</code> 返回 <b>false</b> → 走 <code>else</code> 全工具分支：文章内容 / 贴代码搜 / 全屏阅读 / 百分之 / 预览 / 源码 / HEX / 容器条目 / 编辑 / 保存 / 翻译 / 词典 / 改名 / 系统打开 / 存到公共下载 / 下载此文件，<b>一个没少</b>；<code>autoEdit=true</code> 时还直接弹编辑器。所以<b>功能上 TXT 从 0.129 起就没被禁过</b>，是 0.129 那句「不再挂 HEX、文章内容、源码、按名抽取、编辑、翻译这些按钮」<b>少了「仅 APK」三个字</b>，读着像全局。</p><p class="sub"><b>但真查出一个边缘漏洞</b>：<code>if (markupTool)</code> 那段 0.129 留在 <code>if (apkMode)</code> <b>之前</b>，只看后缀 <code>extTool</code>；把 APK 改名成 <code>.html</code> / <code>.xml</code> 就能绕过收敛挂上「▶ 运行 JS / 🔍 JS 自检」。现在整段挪进 <code>else</code>，APK 任何后缀都收敛，TXT / HTML / 普通 ZIP 照旧。</p><p class="sub"><b>把边界固化成可真跑的规格</b>：<code>ApkGuard.nonApkTools()</code> 列出非 APK 应有的 15 项工具、<code>apkTools(hexDebug)</code> 给出 APK 档 4 / 6 项、<code>scopeNote()</code> 一句话写明「仅 APK 收敛」。<code>Test135</code> JVM 真跑逐项比对。0.129 历史日志按老规矩原样保留，补正记在 0.130。</p></div>
+  <div class="card"><h3 style="margin-top:0">📦 APK「看二进制」不是反编译 / 反汇编（v0.129）</h3><p class="sub"><b>先把概念拨正</b>：本 App 的查看层只做三件事——读 ZIP 中央目录列条目名 + 大小、读原始字节转成「偏移 + 十六进制 + ASCII」、对纯文本条目按字符集 decode 出正文。<b>反编译</b>是 dex → Java / Kotlin / smali（jadx / apktool / dex2jar），<b>反汇编</b>是 dex / .so → 指令（IDA / objdump / baksmali），两件 App <b>一行都没做</b>。0.103 还把「把二进制 AndroidManifest.xml 硬解成满屏怪字」那条撤了——那条看着最像反编译，其实一行代码都没还原。</p><p class="sub"><b>但担心有一半是对的</b>：旧版工具行里「HEX」能吐前 64 KiB，「容器条目」能输入 <code>classes.dex</code> 按名抽取、把 dex 前 4096 字节转成 HEX 贴出来，而那段 <code>TextView</code> 是 <code>setTextIsSelectable(true)</code> 的——等于<b>主动把字节码摊到屏幕上让人复制走</b>。这不叫反汇编，但确实给外部反汇编提供了方便，该收。</p><p class="sub"><b>这版收紧</b>：新增 <code>ApkGuard</code>（纯 Java，JVM 真跑）。APK 默认进「📦 安装包信息」页：只统计条目数 / dex 个数 / .so 个数 / 有无签名文件，不解析 AXML、不解 dex、不验签内容；工具行只留「安装包信息 / 条目清单（只名字与大小）/ 安装·系统打开 / 存到公共下载」，<b>不再挂</b> HEX、文章内容、源码、预览、按名抽取、编辑、翻译、词典。设置里加「🔧 APK 允许以 HEX 查看原始字节」调试开关（默认关）；开了之后 <code>verdict()</code> 仍把 <code>classes*.dex</code> / <code>*.so</code> / <code>resources.arsc</code> / <code>AndroidManifest.xml</code> / 签名块判成 <code>SIZE_ONLY</code>——<b>只给长度、一个字节都不吐</b>，普通二进制（图片 / 字体）才给前 4 KiB HEX。</p><p class="sub"><b>如实边界，不假装能防逆向</b>：APK 本身就是公开分发的 ZIP，文件落在手机里、能导出、能被文件管理器 / adb / 分享拿走；拿到整包的人用 jadx / apktool / IDA 就能逆向，<b>跟本 App 显不显示 HEX 无关</b>。而且按 0.122 的要求，官网与源码包里本来就内嵌了完整源码（<code>nova_full.txt</code> / 无目录 <code>nova_src.zip</code> / <code>万维局浏览器_全部源码.html</code>），别人根本不用反汇编——这是作者自己要的「只写正文」，不是泄露。所以本 App 只管「不主动把字节码摊到屏幕上让人复制」，<b>不拦</b>「存到公共下载 / 系统打开」：那导出的是安装包本身，不是反编译结果。<br><b style="color:#3b6cf6">0.130 补正：以上工具行收敛「仅 APK」生效</b>——TXT / 图片 / 视频 / 音频 / 普通 ZIP / RAR / HTML 的「文章内容 / 源码 / HEX / 容器条目 / 编辑 / 翻译 / 词典 / 存到公共下载」一个都没少；0.129 那句「不再挂…」少了「仅 APK」三个字，代码行为从 0.129 起就一直只对 APK 生效。</p></div>
+  <div class="card"><h3 style="margin-top:0">🖱 自己创建 HTML 时按钮「点了跟没点一样」（v0.128）</h3><p class="sub"><b>不是作者的 JS 写错，是保存完那个模态编辑器根本没关</b>。<code>editTextDialog()</code> 的「保存到原文件」只写回文件、调 <code>afterEdit()</code> 在背后把预览刷成真 WebView，却<b>从不 <code>dismiss()</code> 那个 AlertDialog</b>。新建文件与点卡片都带 <code>autoEdit=true</code> 弹它，于是保存完眼前仍是编辑器，点页面、点工具行全被这个模态框吃掉——正是「点了跟没点一样」。现在保存成功先收掉对话框再刷新；并给 markup 加「✅ 保存并运行 JS（真内核 · 带错误清单）」，一键保存 + 直接进运行页。</p><p class="sub"><b>第二真因（0.126 修得半截）</b>：<code>renderHtml</code> 只在 <code>HtmlPreview.decide()==MODE_WWK</code> 时才进真 WebView，可那套 512 KiB / 120000 字符分级是给「把文本塞进 TextView / WWK 解析」用的。真 WebView 用 <code>loadUrl(file://)</code> 读<b>整份文件</b>，压根不受这限制——自己写的 HTML 稍长一点（内嵌一段 base64 图、长脚本）就掉进纯文本兜底，<code>&lt;script&gt;</code> 不执行、按钮当然全点不动。现在 markup 一律真内核，大文件保护只留「试轻量静态 UI」那条 WWK 路；<code>afterEdit</code> 按后缀也认 markup（存成 .txt / .js / .css 也不掉回文本页）。</p><p class="sub"><b>第三真因</b>：非 .html 后缀走 <code>loadDataWithBaseURL</code>，喂进去的是被截断到 160 KB 的字符串，data: 里的 <code>%</code> / <code>#</code> / 中文还会被当 URL 编码破坏，JS 直接坏掉。现在把整份字节落一份临时 .html 再 <code>loadUrl</code>，不截断、不转义；<code>clear()</code> 会真正 <code>destroy()</code> 上一轮 WebView。</p><p class="sub"><b><code>alert</code> / <code>confirm</code> 把 JS 卡死</b>：真内核页与运行页都缺 <code>WebChromeClient</code>，部分 ROM 上页面弹窗默认不处理，脚本卡在那一行不再往下走，看着就是按钮没反应。现在两处都补上 <code>onJsAlert / onJsConfirm</code>（原生对话框 + <code>JsResult.confirm/cancel</code>），运行页再补 <code>onConsoleMessage</code> 把 console 与行号回传错误清单。</p><p class="sub"><b>新建 HTML 骨架给正确示范</b>：旧骨架只有 <code>&lt;h1&gt;</code> / <code>&lt;p&gt;</code>，一个按钮都没有。现在自带 <code>&lt;button id=btn&gt;</code> + <code>&lt;script&gt;</code> 放 <b>body 末尾</b>，旁边写明「脚本放 <code>&lt;head&gt;</code> 里 <code>getElementById</code> 会拿到 null，整段 JS 抛错、按钮全点不动」——这是新手最常踩的坑。如实：这是运行时绑定错误，不是语法错，<code>CodeLint</code> 查不出来，靠 <code>window.onerror</code> 回传「第几行第几列」定位。</p></div>
+  <div class="card"><h3 style="margin-top:0">🛡 保护开关不再误伤自己另存 + 自研加速落系统下载（v0.127）</h3><p class="sub"><b>不是浏览器成了第三方，是判定写歪了</b>。设置项 <code>Prefs.protectFiles</code>（「禁止第三方修改文件」，默认开）本意是挡<b>别的 App 通过 content:// 改写本 App 私有文件</b>——这由 <code>FilesProvider</code> 硬性只读保证。但 <code>Store.exportPublic()</code> 旧版开头一句 <code>if (Prefs.protectFiles(c)) throw</code>，把<b>本 App 自己</b>把文件「存到公共下载」也一块拦了。更矛盾的是 <code>writeBytes / writeHead / replaceWith / rename</code> 对「App 自己编辑」全是「临时放开只读 → 写完设回」，唯独导出直接拒绝——所以作者在浏览器本体里改 ZIP 成功了，点「存到公共下载」却吃「禁止第三方修改文件」。</p><p class="sub"><b>按「谁发起」判定，不再一刀切</b>：新增 <code>ExportGuard</code>（纯 Java，JVM 真跑）。所有内部调用点（下载文件页 / 查看器 / HTML 仓库 Blob 导出）都是 <code>appInitiated=true</code>，一律放行；非本 App 发起且保护开着才按设置拦下。写出的是公共目录的<b>副本</b>，私有原件不动、仍保持只读，第三方改写私有文件的路一次都没放开。设置项 label 改成「禁止第三方修改文件（不影响本 App 自己改名 / 编辑 / 另存副本）」，下面常驻作用域说明，成功提示也写明「副本，私有原件仍受保护」。如实：副本落到公共「下载」后就不再受本 App 只读保护，连副本都不想出去就别点另存。</p><p class="sub"><b>顺手补真机第二个坑</b>：<code>exportPublic</code> 老版本只做公共目录直写，Android 10+ 分区存储会抛 EACCES（0.69 在 BookExporter 修过，这里漏了）。现在三级落盘：公共目录直写 → <code>MediaStore.Downloads</code> 反射登记 → App 私有目录；<code>exportNote()</code> 按真实落点说人话（MediaStore 那条明写「路径只用于显示文件名」，私有回退明写「公共下载写不了」），不再假装成功。</p><p class="sub"><b>「表面放系统下载、后台万维局加速」按作者要的做</b>：新增开关「自研下载完成后，同步一份到系统「下载」（传输仍走万维局加速）」（默认开）。只在后端为「App 自研 / 自动里的自研分支」时生效：传输、多连接分段、暂停续传、速度 ETA 全由 <code>AppDownload</code> 自研引擎跑，<code>.part</code> / 检查点 / 任务簿主本仍在私有目录不动；<b>下载完成后</b>才把成品副本发布到手机 Download，文件管理器 / 安装器看得见。超过 512 MiB、本地秒回、或开关关掉时不发布，并在完成报告里如实写明原因。<b>如实边界</b>：系统 DownloadManager 的<b>任务列表</b>里不会有这条——那条记录只能由 DownloadManager 自己 enqueue，App 做不到让系统记录跑自研引擎；能做到的是「传输归万维局加速、落点归系统下载目录」。下载前确认页也改成按真实后端档位写「引擎 / 保存到」，不再一律自称自研引擎写盘。</p></div>
+  <div class="card"><h3 style="margin-top:0">🧪 本地 HTML 预览换成真 WebView（JS 全开）+ JS 自检（v0.126）</h3><p class="sub"><b>真因：预览根本没用浏览器内核</b>。本地 <code>.html</code> / <code>.js</code> 的「预览」一直走自研 <code>WwkViewRenderer</code>，把 HTML tokenize 成 <b>Android 原生 View 树</b> inflate 出来，不是 WebView；而 <code>HtmlPreview.preStrip()</code> 明确<b>把 &lt;script&gt; 整段剥掉</b>。于是页面 JS 一行不执行，inflate 出来的按钮也没绑任何网页 onclick —— 表现就是「压根点不动任何按钮」，<b>不是作者的 JS 写错</b>。里面那个「自研 JS 子集」喂的是剥完 script 的 DOM，且不支持 addEventListener / onclick / 事件，等于没有；<code>RenderHealth</code> 连续失败还会自动退化成纯文本，更点不动。</p><p class="sub"><b>默认换成真 WebView，JS 全开</b>：<code>ViewerActivity.realPreview()</code> 对 html / htm / xhtml / mhtml 用 <code>loadUrl(Uri.fromFile(f))</code> 加载<b>整份原文件</b>（不再只读前 160 KB、不再 preStrip），<code>setJavaScriptEnabled(true)</code> / DOM 存储 / file 访问 / 新窗口逐条放开，按钮事件由网页自己接管。WWK 只保留给「试轻量静态 UI（不跑 JS）」按钮，大文件文本兜底<b>明确写明</b>「不执行 &lt;script&gt;，按钮点不动是正常的，点【▶ 运行 JS】用真内核打开」，不再静默让人以为坏了。WebView 在 clear / onDestroy 销毁，不泄漏。</p><p class="sub"><b>给一个能自证的诊断闭环，不靠嘴说修了</b>：新增 <code>HtmlRuntimeActivity</code>。<code>onPageStarted</code> 注入 <code>window.onerror</code> + <code>console.error</code> 钩子，把 JS 异常原文 / 行号 / 堆栈回传 <code>WWJDiag.report</code> 显示在页面、可一键复制；「🔍 JS 自检」写一份内置页面再 <code>loadUrl(file://)</code>（与真实文件同一条加载路径），四个按钮分别验 <code>addEventListener('click')</code>、<code>onclick</code> 属性、<code>setTimeout</code> 异步、故意 <code>throw new Error</code> 验错误捕获；顶部「✅ JS 已执行」那行由脚本自己写入 —— 不变就说明内核没跑 JS。钩子和自检脚本都用 <code>node --check</code> 真验过语法。</p><p class="sub"><b>入口铺到四处</b>：文件预览工具行「▶ 运行 JS（真内核 · 带错误清单）」「🔍 JS 自检（按钮点不点得动）」、打开文件页「🧪 JS 自检 / 真内核诊断」、主菜单「🧪 JS 自检 / 真内核诊断」（case 61）、预览页顶部常驻说明。不打开文件也能先测内核本身。</p><p class="sub"><b>如实边界</b>：真内核能跑本地页面 JS，不等于远程 SPA 框架在离线环境能跑起来；ROM 自带 WebView 版本决定 ES 支持度；错误钩子装在 onPageStarted，极早同步脚本的异常可能漏捕，会写明不假装全抓到；这一页不接管 blob / data: 下载、不注入主浏览器的翻译 / 广告脚本；主浏览器（在线网页）那套注入脚本不在本次改动范围。</p></div>
+  <div class="card"><h3 style="margin-top:0">↩ 撤回 0.123 的小点色号功能（做的不精细 · v0.124）</h3><p class="sub"><b>认账</b>：0.123 把「图片每一个像素」做成了降采样小网格的<b>区域平均色</b>（默认最长边 32 点，最多 48 点），每个小点只记一个色号，渲染是缩略色块重建；<code>FrameSeq</code> 又把这些缩略块逐帧连成视频文本。作者要的是<b>图片每一个像素各记一个色号、按原分辨率无损还原</b>，不是把一堆像素揉成一个小点。0.123 那条「6 档精度闭环」只证明缩略自洽，和「每像素」不是一回事，做的不精细，不拿它硬凑。</p><p class="sub"><b>整体下线，不假装还留着</b>：删除 <code>ColorGrid.java</code> / <code>FrameSeq.java</code> / <code>PixelActivity.java</code> 三个类与 <code>Test128.java</code>、<code>色号渲染示例.png</code>；Manifest 注销 <code>.PixelActivity</code>；主菜单删掉「🎨 小点色号」与 case 60；<code>ViewerActivity</code> 删掉「🖼 色号渲染成图 / ▶ 帧序列播放」「🔤 记成小点色号」「🎞 逐帧记色号」三个按钮；<code>ImageFullActivity</code> 全屏条删掉「🔤 色号」；<code>SourceFlat</code> 删掉 0.123 的 <code>ImageDecoder</code> 与图片转 <code>#PIXEL</code> 分支，回到 0.122 的纯文本平铺口径 —— ZIP 里的 png / jpg 等二进制<b>重新如实逐条写明原因跳过</b>，不写路径、不建目录、落盘只一个「源码正文.txt」这些规矩不变。</p><p class="sub"><b>文案与分发</b>：官网撤掉 0.123 那张卡片、README 撤掉 0.123 章节；日志按老规矩<b>不删历史</b>（0.123 那条原样留着），在 0.124 里如实记为判断错误并作废，不假装 0.123 没发生过。源码包里 0.123 的 <code>rebuild123.sh</code> / <code>pack123.py</code> / <code>Test128.java</code> / 示例图一并剔除，不继续分发半成品。</p><p class="sub"><b>没顺手塞一个「每像素」半成品</b>：每像素一个 <code>#RRGGBB</code> 意味着一张 1080×1920 的图约 200 万色号、十几 MB 纯文本，视频再按帧乘上去，编码 / 存储 / 渲染 / 内存与文本页显示都得重新定口径（是否带 alpha、是否压缩、是否保留原分辨率、帧率与帧数上限）。这轮只按作者说的<b>先把做错的删掉</b>，不确认口径就不再造一个不精细的版本。0.122 的 V4 伴随签名、无目录 ZIP 源码包、单 TXT 源码支持、ZIP/TXT 平铺正文全部原样保留，未受下线影响。</p></div>
+
+  <div class="card"><h3 style="margin-top:0">✍️ 如实边界纠错 + 真补 V4 + 源码「只写正文」（v0.122）</h3><p class="sub"><b>认账：0.90 那段如实边界写错了</b>。作者截图那张「NovaIDE 完整安装包」页面白纸黑字写着「不含 Gradle / NDK，不能在本机编译 C++ 或跑模拟器；v3.1 / v4 仍未实现」，还原报告尾、README、官网同口径。作者明确纠正：<b>能编译 C++，签名 V1 / V2 / V3 都已实现</b>。历史日志不删（0.90 那几条原样留着），页面 / 报告 / README / 官网全部改回正确口径，并在新如实边界里写明「0.90 写的『不能编译 C++』『v3.1 / v4 仍未实现』是错的，已改」，不假装 0.90 没发生过。</p><p class="sub"><b>V4 不是嘴上补，是真签出来了</b>：用 0.90 那把「Nova IDE Release」独立发布私钥重签 V1 + V2 + V3 + V4，产出 <code>NovaIDE-release.apk</code>（1,307,354 B）与伴随签名 <code>.idsig</code>（17,886 B）。<b>V4 是伴随文件，APK 本体不塞新块</b>：<code>ApkVerifier</code> 带 <code>.idsig</code> 在 minSdk 30 真跑 <code>verified=true / v4=true / v4signers=1</code>，minSdk 21 时 v1/v2/v3/v4 全 true（低版本自动忽略 .idsig）。页面签名行改成「独立发布证书 · V1 + V2 + V3 + V4（.idsig 伴随）」；「直接安装」与「取出」都把 <code>.idsig</code> 写到 APK 同目录同名 + <code>.idsig</code>，读不到就如实退化 V1/V2/V3。如实：V4 需 Android 11+ 且安装器支持。</p><p class="sub"><b>「可以放进去 ZIP 文件」+「源码支持 TXT」</b>：从内置 <code>nova_full.txt</code> 的 <b>77 个文件块</b>重打了一份 <code>nova_src.zip</code> —— 同一套 BEGIN/END 精确切块 + BASE64 解码，<b>ZIP 里每个条目只有文件名、没有任何目录层级</b>（重名自动 <code>AndroidManifest-2.xml</code>，仍不写路径），实测 77 条目 / 1,303,779 B / 含目录 False。单 TXT 源码包原样保留。页面新增「📦 内置 ZIP / TXT 源码包」按钮，可看正文、可取出无目录 ZIP 与正文 TXT。</p><p class="sub"><b>导入之后不要有目录，只写正文</b>：新增 <code>SourceFlat</code>（纯 Java，JVM 真跑）。ZIP / 单 TXT 源码包 / 纯 TXT 三种输入自动识别；目录节点不进正文、只取 basename 当分隔，<b>不写任何路径、不建任何子目录</b>；二进制条目逐条写明原因跳过（77 条里 13 条二进制），落盘也只写一个「源码正文.txt」—— 实测写盘后该目录 <code>list().length == 1</code>。ZIP 与 TXT 两条路真跑结果完全一致：<b>64 个文本文件 / 5,810,433 字节正文 / 13 条跳过</b>。「📥 导入 ZIP / TXT 源码」选完直接弹平铺正文，可复制全文、可存成一份 TXT、可取出无目录 ZIP；正文 5.8 MB 页面只截前 12000 字并写明，全量靠落盘，不假装显示了全文。</p><p class="sub"><b>如实边界</b>：沙盒无 Android 真机，V4 只做到 <code>ApkVerifier</code> 静态校验与安装器取文件链路，真机是否吃 <code>.idsig</code> 请装一次看系统安装器反馈；源码平铺只收文本正文，二进制（dex / arsc / png）逐条跳过并写明，不解成乱码冒充正文。</p></div>
+  <div class="card"><h3 style="margin-top:0">📝 新建文件能编辑 + 生成二维码自测，扫码真加固（v0.121）</h3><p class="sub"><b>新建文件</b>：菜单「📝 新建文件」，名字与后缀分开填，拼出来<b>后缀一定在</b>；名字里已带同一个后缀不会变成「笔记.txt.txt」，重名自动 <code>笔记-2.txt</code> 不覆盖旧文件；按后缀给可直接编辑的初始骨架（HTML 是完整最小骨架）。落手机公共 Download，写不了自动回退 App 私有目录并如实说明。<b>点「打开文件」就能编辑</b>：以前要先进文件列表、再点卡片、再找「编辑 / 保存」，链路绕得像没作用；现在选完直接载入并<b>自动弹出编辑器</b>，新建完也走同一条路，保存时整份写回不丢尾部。</p><p class="sub"><b>认账：0.120 的扫码在真机上确实不好用</b>。上轮只在 JVM 上用 10 张完美生成的 PNG 验证过，相机预览 / 相册实图 / 屏幕翻拍一个都没测。这轮补 13 张真实感样本（缩到 100~150 px、JPEG 55、模糊、5°/12° 旋转、彩色码、反色、光照渐变、无静区、屏幕摩尔纹、低对比）真跑，抓到两个硬伤：① <b>100×100 小图会静默吐错码</b> —— RS 把错码纠成另一个「合法」字符串，实测 <code>https://github.com/</code> 解成 <code>hp&lt;xs://github.com/</code>，比扫不出来更危险；② <b>拍屏幕的细密摩尔纹完全解不出</b>。另外相机页只显示 &lt;40 字短原因还加「识别中…」前缀，用户看不到明确反馈，观感就是「压根没有作用」。</p><p class="sub"><b>解码器加固</b>：四方向原图快解 → 灰度 3×3 中值去摩尔纹 / 2× 最近邻放大慢路径 → <b>所有成功结果必须一致才返回</b>。小图 / 翻拍图宁可报「识别不稳定，请靠近一点、正对重试」也不吐错网址；13 张样本 11 张稳定解出，小图 1 张如实拒绝、摩尔纹 1 张如实报原因。相机页失败原因整句显示、连续 8 次弹一次明确引导，并补上真正的 <code>onRequestPermissionsResult</code> 回调（以前只赌授权对话框关掉后 onResume 会来）。</p><p class="sub"><b>App 内生成二维码，把「放到二维码上」做成可自证闭环</b>：新增 <code>QrEncode</code> 纯 Java 自研编码器（不引 ZXing / ML Kit、不联网），字节模式 UTF-8、自动选 v1..v10、L/M/Q/H 四档、RS 长除法、8 种掩码按惩罚分选优、BCH 格式信息。扫码页「🔳 生成二维码 / 自测」填网址或文本 → 生成位图 → <b>当场用解码器回解并显示「编码 → 解码闭环一致 / 不一致」</b> → 可存相册再用「🖼 从相册选图」扫。闭环一致就说明解码链路没坏，剩下只可能是取景 / 权限 / 拍摄条件；新建文件内容也能一键送过去生成。JVM 真跑 <b>8 条文本 × 4 档 = 32/32 闭环一致</b>，RS 余数喂回解码器 <code>rsCorrect</code> 反射验证 v1..v4 全 16 组 syndrome=0，不是自说自话。</p><p class="sub"><b>如实边界</b>：沙盒没有 Android 真机，相机预览尺寸 / 对焦 / 相册写入只做静态 + JVM 验证，真机请点一次「🔳 生成二维码 / 自测」再对着屏幕或相册扫一次复核；大角度倾斜、反光、曲面、半遮挡、Micro QR、汉字模式仍不支持；拍另一块屏幕的摩尔纹只能缓解，<b>最稳是用原图（相册）扫</b>。</p></div>
+  <div class="card"><h3 style="margin-top:0">📷 扫二维码 + 📖 HTML 小白教程，GitHub 小白助手下线（v0.120）</h3><p class="sub"><b>扫码结果按内容分发</b>：菜单新增「📷 扫二维码」。扫出 <code>http(s)</code> / <code>www.</code> / 域名形式的 URL，补 <code>https://</code> 后<b>直接在浏览器里打开那个网页</b>；其余内容（中文句子、WiFi 串、纯数字、邮箱…）<b>原样整份显示</b>，可选中、可复制全文、可继续扫。判定刻意保守：<code>javascript:</code> 之类不判 URL、不执行任何脚本，不擅自把一段文字拼成网址导航。</p><p class="sub"><b>解码器是纯 Java 自研</b>（<code>QrDecode</code>），不引 ZXing / ML Kit / 任何第三方依赖、不联网、断网也能扫：Otsu + 局部自适应二值化 → 行扫描 1:1:3:1:1 找定位符 → 等腰直角几何 + 模块宽一致挑三点 → 平行四边形采样 → 格式信息 BCH(15,5) 纠错 → 功能图案掩码 → zigzag 读码字 → 按 RS 块表去交织 → GF(256) Reed–Solomon 纠错 → 数字 / 字母数字 / 字节 / ECI 位流解析。覆盖 V1..V20、L/M/Q/H 全等级。这轮修掉三个真 bug：<b>①</b> 只拿 15 位格式信息在 20 个版本里海选会误判（v7 被选成 v4、v10 被选成 v9，码字数与块表全错、RS 必然纠不动），改用三个定位符实测的 1 模块像素宽反推版本；<b>②</b> 对齐图案表索引差一位（v2 起全部错位）；<b>③</b> 数据区里高票的 1:1:3:1:1 条纹把真正的左下定位角挤掉，改成按几何关系挑三点。相机预览是横屏 NV21，转灰度 + 降采样后<b>四个方向依次试解</b>；不给相机权限也能「🖼 从相册选图」扫。权限只反射申请一次 CAMERA，不弹解释框、不引导去设置页（沿用作者定的口径）。</p><p class="sub"><b>新增 HTML 小白教程，删掉 GitHub 小白教程</b>：菜单第 38 项从「GitHub 小白助手（一键建仓 / 加文件）」换成「📖 HTML 小白教程」，<code>githubHubDialog()</code> 整个面板删除，不是只藏按钮；机器客服、MenuMap 单一映射表、官网特性清单与隐私说明同步改口径。教程共 <b>9 章</b>离线内容：HTML 是什么 / 最小骨架 / 标签怎么写 / 常用标签速查 / 内联样式 / 中文乱码与图片路径 / 怎么在本浏览器预览 / 6 个常见坑 / 自作者介绍页小练习，每段示例代码可一键复制，学完可跳「📦 HTML 仓库」导入自己的 .html 运行。界面沿用 0.102 / 0.106 的规矩：外层 ScrollView、章节默认折叠、字号按 dp→px 固定不吃系统超大字体缩放、A−/A+ 自绘按钮，不会再出现「字太大挡住下面、往下滑不了」。历史更新日志里 0.48 / 0.59 等版本对旧助手的记录原样保留，只作改动记录，不代表现在还有这个入口。</p><p class="sub"><b>如实边界</b>：沙盒没有 Android 真机，相机预览尺寸 / 对焦 / 旋转与相册取图只做了静态 + JVM 解码验证；透视按三点平行四边形采样，要求二维码<b>基本正对镜头</b>，大角度倾斜、反光、曲面、半遮挡、微二维码（Micro QR）、汉字模式、加密 / 结构化追加不支持，会返回可读原因而不是乱码。<code>GitHubHelper</code> 底层工具仍被 404 判定与 Pages 发布引用，保留但不叫「小白教程」、也不再从菜单暴露。</p></div>
+  <div class="card"><h3 style="margin-top:0">⚡ 下载默认交回系统下载器，太慢就换后端（v0.119）</h3><p class="sub"><b>认账</b>：0.96 曾把所有下载从系统 <code>DownloadManager</code> 收归 App 自研，理由是部分 ROM 会剥掉多连接分段 / 断点续传 / 保底看门狗、退回单连接 —— 这条理由<b>只对大文件分段成立，不该一刀切</b>。自研引擎每次要自己 DNS / TCP / TLS / CDN 鉴权，慢链路与时效签名直链上常常只有单流；而且 App 进程一死就全停（正是 0.118 遇到的「划掉后台就没法下」）。系统下载服务是<b>独立进程</b>，有后台保活、连接复用、厂商对自家 CDN 的调度与重试，<b>划掉 App 后台也照样在跑</b>，系统还自己出下载 / 完成通知（不依赖 App 的通知权限）。</p><p class="sub"><b>三档可切，默认系统</b>：<code>SYSTEM</code>（默认，全部交系统）/ <code>AUTO</code>（零探测，只看 URL 特征：时效签名 / 分享盘 / 对象存储 / GitHub release CDN 交系统，普通直链留自研分段）/ <code>SELF</code>（全部自研，保留大文件多连接、精确暂停续传、速度 ETA）。设置页与「⬇ 当前下载 / 往日下载」里都能切，下次下载生效；<b>分派不发任何额外探测请求</b>。系统下载服务被 ROM 精简时 <code>enqueue</code> 抛错 → 自动回退 App 自研，不静默丢任务。</p><p class="sub"><b>系统任务也进记录</b>：带 UA / Referer / Cookie，落公共 Download，登记任务簿（后端 + 系统 downloadId）。App 启动与打开记录时回查 <code>DownloadManager</code> 真实状态：完成补写完成记录、失败写明原因、进行中更新真实已下字节，划掉后台再回来也对得上账。进程重启的「残留运行中自动暂停」<b>只作用于自研任务</b>，系统任务不误标；任务行新字段追加在行尾，0.118 旧记录照常能读。</p><p class="sub"><b>如实边界</b>：系统 <code>DownloadManager</code> <b>没有公开 pause / resume，只有 remove</b>，所以系统任务的记录里给的是「⏹ 取消下载（会删任务与部分文件、不能续传）」，不假装有暂停按钮；想要 0.118 那套精确暂停 / 续传就切回「App 自研」。系统后端不再有 App 内速度 / ETA / 多连接分段，由系统自己算，App 只回查真实字节数、不编数字。不新增前台服务、不申请通知权限、不改 ROM 后台策略。</p><p class="sub"><b>自研侧也顺手削掉两处自伤</b>：任务簿进度落盘从同步 <code>commit()</code> 改异步 <code>apply()</code>，下载线程不再每 1 MiB 被磁盘写卡一次；进度对话框按 400 ms 节流，首 256 KiB 每 64 KiB 的回调不再每块都 post 主线程（测速 / 落盘照常走，不丢数据）。默认系统后端下 0.117 那次 1.5 s 的 <code>bytes=0-0</code> 签名直链探测根本不会触发。</p></div>
+  <div class="card"><h3 style="margin-top:0">⏸ 划掉后台后记录还在，记录里能暂停 / 继续（v0.118）</h3><p class="sub"><b>认账</b>：以前下载状态只活在内存，而「记录」只在<b>下载完成</b>时才写一条 —— 从最近任务里划掉 App，进程一死，线程没了、进度没了、记录里也没有作者正在下的那个文件。安卓划掉后台后线程必停，<b>不能真正后台继续下</b>（0.101 的前台服务因 5 秒超时杀 App 已回退，这版也不走那条路）；能保证的是「状态不丢、回来能接着下」。</p><p class="sub"><b>新增任务簿 <code>DownloadBook</code></b>：开任务就登记（地址 / 文件名 / 完整路径 / referer / 状态 / 已下字节 / 总长 / 备注），进度按 <b>1 MiB 或 2 秒</b>节流落盘，GB 级下载不会把设置写爆；完成 / 失败 / 暂停分开设状态，只留最近 40 条。App 启动时把还停在「运行中」的条目自动改成<b>「已暂停」</b>，写明「上次被划掉后台 / 进程被系统回收」，已下字节留在记录里。该扫描只在<b>进程首次启动</b>跑一次，旋屏 / 界面重建不会误伤真在跑的任务。</p><p class="sub"><b>记录里的暂停按钮</b>：菜单最上头「⬇ 当前下载 / 往日下载」改成逐行列表，每条未完成 / 已暂停任务挂 <b>⏸ 暂停 / ▶ 继续 / 移除记录</b>，行内写明状态、已下/总长、百分比、备注与完整路径。暂停只发信号：<b>下载循环在下一块自己收住</b>，不 kill 线程、不删已写字节、不删 <code>.part.sN</code> 段文件、不弹失败框；暂停信号从 <code>ExecutionException</code> 等各层包装里逐层解包，单连接 / 多连接 / Plus / 显式并发各条路径都认它。</p><p class="sub"><b>继续真的接着下</b>：单连接发 <code>Range: bytes=已下-</code> 续写，服务端回 200 就老实从头重下、不假装续传；多连接交给已有的段跳过 / <code>.part.json</code> 检查点，已完成的段不再重下。带签名的直链过期会明确失败，请回原页重新点下载。<b>如实边界</b>：划掉后台不会在后台继续传，只是回来时记录还在；不新增前台服务、不申请通知权限、不改 ROM 后台策略。落盘有 2 秒 / 1 MiB 节流，记录里的已下字节可能比磁盘实际略少，续传以磁盘文件长度为准。</p></div>
+  <div class="card"><h3 style="margin-top:0">⚡ 快一点：预计时间不再算半天，1 MB 也不再干等（v0.117）</h3><p class="sub"><b>先把两件事拆开</b>：发版这边跑的是重编译 / 官网渲染 / 回归，跟作者手机上下载文件是两回事；<b>ETA 只是「剩余字节 ÷ 当前速度」两次减法，不耗时、也不占下载带宽</b>。旧版让人觉得「算个预计时间要半天」的真因是测速窗口 5 秒、且要 ≥500 ms 样本才给速度 —— 慢速签名直链上前 1 MiB 要几十秒，横幅一直挂「计算中…」。</p><p class="sub"><b>认账两处自伤</b>：① 0.115 起单连接分支<b>每 1 MiB 才回报一次进度</b>，慢链路上第一个 1 MB 之前一个字节数、一个速度、一个 ETA 都没有，看到的就是「下 1MB 好久」；② 0.116 的公平带宽只看<b>单次</b>首字节时延，网络抖一下超 100 ms 就乘性减到 0.7 并挂上让路，且只看最后一段 —— 抖动会一直续命，每 1 MiB 都 sleep，自己把自己限速。</p><p class="sub"><b>这版修法</b>：测速窗口 5 s → <b>2 s</b>、最小样本 500 ms → <b>300 ms</b>，首 64 KiB 回来就出速度与 ETA；单连接<b>首 256 KiB 每 64 KiB 就回报</b>，之后仍按 1 MiB 降频（不往主线程狂 post）；让路加<b>自愈</b> —— 只在刚超标时记一次、连续抖动不续命、最多活 <b>2 秒</b>、一次正常样本立刻解除、吞吐掉到基线 <b>60%</b> 以下就判定「是自己在限速」立刻全速放开。绝大多数时间零干预零 sleep，设置里「关」档明确标成<b>极速优先</b>。</p><p class="sub"><b>真加速</b>：签名 / 一次性 token 直链以前一律「零探测单连接」，跨洋 CDN 单流常只有几十 KiB/s。现在加<b>一次</b> <code>bytes=0-0</code> Range 探测（1.5 s 超时、不读正文）：返回 206 且 ≥16 MiB 就改走<b>多连接分段</b>；200 / 403 / 超时立即回退单连接，最多多花 1.5 s，不白等也不假装加速。<b>如实边界</b>：1 MB 慢的大头仍是首字节前的 DNS / TCP / TLS / CDN 鉴权回源与服务端按单连接限速，客户端只能削掉自己能削的部分；物理带宽、服务端按 IP 限速、签名过期突破不了。</p></div>
+  <div class="card"><h3 style="margin-top:0">⚖ 共享带宽：多吃一点，但只轻微影响别人（v0.116）</h3><p class="sub"><b>上网查完的真结论</b>：BBR 主动测瓶颈带宽与最小 RTT，在共享瓶颈上确实更会抢 —— 有实测在 10 Mbit/s / 10 ms / 0.6 BDP 浅缓冲里，BBR 流 25 秒后占掉超过 90% 带宽、CUBIC 几乎传不动，共存公平性长期有争议；BBRv2/v3 重新纳入丢包与 ECN 才收敛。但<b>手机 App 改不了内核拥塞控制，也改不了路由器 QoS</b>；单机限速只能约束自己、约束不了别人；ARP 欺骗那一类「管别人」的手段明确不做。反过来，RFC 6817 <b>LEDBAT</b> 的做法是：目标附加排队时延 ≤100 ms，时延低于目标就吃空闲带宽、高于目标就按比例减、丢包按 TCP 折半；Microsoft 的 LEDBAT 也是检测到别人在用就自动让出。再加 <b>AIMD</b>（加性增 / 乘性减）与<b>令牌桶 pacing</b>（≈250 ms 突发，停读 socket 形成端到端背压，不突发冲垮家用路由器）。</p><p class="sub"><b>本版做法</b>：新增 <code>FairShare</code>，以实测吞吐为基线，允许本机最多<b>额外占用 10 / 20 / 30 / 35 / 40%</b>（默认 35%，对应「只影响 30~40%」）；空闲按 AIMD 加性增，排队时延超 100 ms 就乘性减到 0.7 并记一次「让路」，丢包折半；令牌桶平滑读取。<b>必须说清：这个 30~40% 是给本机设的上浮上限，不是真的测到别的设备慢了 35%</b> —— App 看不到别的设备，不谎称能量别人的卡顿；不改内核、不改路由器、不探测或限速别人。段策略仍是 8 MiB 连续段 / 最多 16 段，不靠无限加连接数去霸占。设置页可开关调档，下载完成报告写明基线 / 上限 / 让路次数。</p><p class="sub"><b>顺手补上菜单首项</b>：「⬇ 当前下载 / 往日下载」在菜单最上头，进行中列出百分比 / 当前速度 / 预计剩余时间 / 完整路径，历史倒序列最近 20 条并标明文件是否还在，可复制全部、可清空往日记录。<b>如实边界</b>：上行被占满会让 ACK 回不来、别人全网卡，给下载设备留 80% 余量是路由器侧能力；客户端只能管自己发出去的连接。收益是「稳 + 轻微加快」，不是凭空多出带宽；物理带宽、服务端按单 IP 限速、CDN 冷片回源、签名过期都突破不了。</p></div>
+  <div class="card"><h3 style="margin-top:0">⏱ 复制地址可存 24 小时～一周 · 下载显示还要多久（v0.115）</h3><p class="sub"><b>先说清那个 GitHub 链接</b>：<code>release-assets.githubusercontent.com</code> 带 <code>se</code> / <code>ske</code> / <code>jwt.exp</code>，是 <b>GitHub CDN 自己签的一次性直链</b>。作者给的那条 <code>se=2026-11-30T06:13:51Z</code>（北京时间 14:13:51），<code>jwt.exp</code> 还早 54 秒，<b>服务端签名 14:12:57 就到期</b>。客户端改不了签名、续不了期，所以「复制的地址两小时就废」真因不在剪贴板。现在设置里可把复制地址的本机保管时长设成 <b>24 / 48 / 92 小时 / 一周（168）</b>，默认 24 小时；期间「再次复制上次下载地址」秒回；App 会解析签名过期时间，<b>实际可用截止取两者较早的一个</b>，到期如实提示回原页重新点下载（下载链路会重新解析到新的签名直链），不谎称把 1 小时的票变成 24 小时。</p><p class="sub"><b>下载时看得见速度与还要多久</b>：横幅、系统通知、进度框统一显示「当前 1.24 MiB/s · 预计还需 24 分钟」这种一行字，按最近 5 秒的滑动窗口测速 + 剩余字节算 ETA，不是拿总耗时平均；样本不足就写「计算中…」。顺手修真 bug：带 <code>jwt</code> 的签名直链走单连接分支，原来循环里<b>一次进度回调都没有</b>，横幅永远卡「连接中…」，现在每 1 MiB 回报一次。</p><p class="sub"><b>速度也优化</b>：合并段文件时顺手把 SHA-256 算完，<b>删掉整文件二次顺序读</b>（12 MiB 本地真跑 582 ms → 304 ms）；16 条段线程的进度锁从每 64 KiB 降为攒够 1 MiB，进度刷新节流 400 ms，GB 级下载不再往主线程 post 几十万次。本地 24 MiB Range 服务器真跑，普通 / Plus 两条路径都逐字节一致。<b>如实边界</b>：物理带宽、服务端按单 IP 总带宽限速、CDN 冷片回源与签名过期都突破不了，ETA 只是按当前速度的估计值，不是承诺。</p></div>
+  <div class="card"><p class="sub">v0.101：在「万维局浏览器」里打开本页点下载，App 进前台时<b>在主线程申请通知权限</b>；下载完成后<b>一定弹一条看得见的应用内消息</b>（写明完整保存路径，可复制），同时发系统通知：点通知直接打开 / 安装，另有「复制路径」「再下载一次」。所有发消息都从下载线程 post 到主线程，不会卡退；通知渠道按系统类正确创建，不再被 Android 8+ 静默丢弃。上一版的前台服务已撤掉——它会触发 5 秒超时把 App 杀掉。App 在后台下载完成时，消息会留到回前台补弹，不丢。用别的浏览器打开则走该浏览器自己的下载提示。</p></div>
+  <div class="card"><h3 style="margin-top:0">🗜 导入 ZIP / 解压 / 下载全部（0.102）</h3><p class="sub">菜单「🗜 解压 ZIP」：在浏览器里选一份 ZIP 就解压，下面按 <b>ZIP 内原始顺序</b>一条条平铺列出，<b>不列目录节点、不分组</b>；每条可点开（按文件内容识别格式）、可收藏，另有「⬇ 下载全部」把整包重新打成一个 ZIP 落到下载目录并弹完成消息，也可逐条另存。防 Zip Slip，公共目录写不进会回落到 App 共享目录并如实说明。</p><p class="sub">随包内置的 <b>NovaIDE 1.1.0</b> 也加了同一套 ZIP 工作台：导入 ZIP 后按原顺序列出全部代码，点开任意一条在下方编辑，收藏用星标，「⬇ 下载全部」把改过的代码一起重新打包另存。APK 内走 Java 解析，普通浏览器打开这份前端时走纯 JS（store / deflate-raw），遇到数据描述符等不支持的结构如实报错，不假装成功。源码 TXT 同步到 77 个文件，还原校验 77/77 通过。</p></div>
+  <div class="card"><h3 style="margin-top:0">带图片 / 视频的 ZIP 不再解压失败</h3><p class="sub">v0.103 修严重 bug：旧版顺序读 ZIP 的 local header，遇到 <b>STORED + data descriptor</b>（图片、视频因已压缩过通常用 STORED，流式打包又带 descriptor）会直接抛 <code>only DEFLATED entries can have EXT descriptor</code>，整包失败。现在浏览器解压与 NovaIDE 的 ZIP 工作台都改读<b>中央目录</b>拿真实大小与偏移，jpg / mp4 / APK 都能逐条正确取出；二进制全程流式写盘、不进内存，2 MB 视频导出后逐字节一致。普通浏览器打开前端时也改从 EOCD 找中央目录，不再被 <code>csize=0</code> 骗到。</p><p class="sub">另外：打开 APK 不再把二进制 AndroidManifest.xml 当文本硬解、也不再扫 AXML 字符串，改成直接列条目清单并写明<b>没有反编译、没有还原 dex / Java 代码</b>。</p></div>
+  <div class="card"><h3 style="margin-top:0">全屏阅读 · 文章直接铺满</h3><p class="sub">v0.102：打开文章就是<b>整屏文章</b>——标题单独一行<b>完整换行显示</b>（不截断、不竖排），正文铺满屏幕；统计、说明、百分之、字号、退出等按钮一个没删，但默认收进右下角一个小圆点里，点开才出现。所有按钮与圆点用自绘圆角背景，字号按屏幕密度换算成像素，不随系统字体缩放爆版，不同品牌系统的界面长得一致。</p></div>
+  <div class="card"><h3 style="margin-top:0">⌨️ 默认输入法接管密码框 + 网站权限扩到 24 项</h3><p class="sub">v0.108 第一件：银行 / 支付 / 部分登录页会用「自绘安全键盘 + <code>readonly</code> + <code>onpaste</code> 拦截 + <code>inputmode=none</code>」挡住粘贴，WebView 检测到 <code>type=password</code> 又会让 ROM 切到安全键盘。新增 <code>InputFree</code>：移除 readonly / 内联 paste 与按键拦截 / 限制性 inputmode、隐藏自绘键盘浮层，并把 <code>type=password</code> 临时改成 <code>text</code> + <code>-webkit-text-security:disc</code> 保持圆点遮蔽 —— IME 不再判为密码框，直接弹出<b>作者自己选的系统默认输入法</b>。菜单「📋 粘贴到密码框」读一次剪贴板，用原生 <code>value setter</code> 填进去并派发 input/change 事件（React / Vue 收得到），<b>完全不依赖网站的 paste 事件</b>，网站在捕获阶段 preventDefault 也拦不住。</p><p class="sub"><b>如实边界</b>：Android 不允许第三方 App 静默替换系统默认输入法，只提供按钮打开系统输入法设置让作者自己选；不读、不存、不上传密码，剪贴板内容只在点「粘贴」时读一次，不落盘、不进日志、不进备份；临时改 type 可能让少数站的表单校验 / 密码管理器不认，可一键关；canvas 自绘输入框（没有 input 元素）代理够不着。</p><p class="sub">第二件：站点权限从 6 类扩到 <b>24 项</b>，分 4 组逐项三态（关 / 仅使用时允许 / 开）。① 组仍是 WebView 原生回调（摄像头、麦克风、位置、MIDI、DRM、文件）；② 组新增 <code>SitePermJs</code> JS 代理：网页通知、剪贴板读 / 写、震动、全屏、自动播放、屏幕常亮、运动传感器、Web Bluetooth、Web USB；③ 组弹窗 / 下载 / 画中画 / 屏幕捕获；④ 组密码粘贴、默认输入法、本地存储、第三方 Cookie。<b>画中画 / 屏幕捕获 / 蓝牙 / USB 在 WebView 里没有原生能力，即使放行也明确拒绝并写明，不假装成功</b>；网页通知是 App 内消息，不是系统通知栏；弹窗与下载在 native 侧还有第二道兜底；Storage / 自动播放 / 第三方 Cookie 按站点应用到 WebSettings。默认开的是「不回归现状」和「作者明确要」的 7 项，其余一律关。</p></div>
+  <div class="card"><h3 style="margin-top:0">🇨🇳 默认翻译成中文：打开网页就翻，不用先点</h3><p class="sub">v0.107 真因：截图是 <code>github.com/login</code>。旧版三条注入路都够不着它 —— <code>hotSticky</code>（点过「翻译网页」才为真，默认 false）、<code>GitHub.mustTranslate()</code>（只覆盖 pages/docs）、<code>hotAutoProbe</code>（默认 false，且只弹语言探测胶囊不自动翻）。<b>词条其实一直都在</b>：UI 表里「Sign in to GitHub / Username or email address / Create an account」全是人工校对好的中文，压根没轮到查表，页面一行没注入。</p><p class="sub">这版新增 <code>autoTranslateZh</code> <b>默认开</b>：<code>onPageFinished</code> 直接按英→中注入，中文页由 Java 侧逐节点 <code>mostlyChinese</code> 判定放行，不会硬翻中文；404 / 纯净站 / 快车道 / 画布站不注入；不弹探测胶囊。点「还原原文」只抑制当前页，换页或刷新恢复默认；翻译网页对话框与翻译设置里都能一键关，菜单那颗「网页翻译」总闸也同步。</p><p class="sub">顺带修了第二层：以前「裸凭据词」一律不翻，于是登录页可见标签 <code>Password</code> 也留英文。现在<b>人工校对表里有确定译名的界面标签照翻</b>（Password=密码、Forgot password?=忘记密码？），而输入框里用户敲进去的值、随机 token、密钥串仍原样保留、不读不传。表单页用「全量翻译的安全子集」：可见文本节点照翻，但跳过 input/textarea/select/option、<b>不翻 value 属性</b>，避免破坏密码与一次性验证码提交。</p><p class="sub">如实边界：GitHub 这类交互站沿用 0.43 的 light 模式（不装常驻 Observer、不 hook history），站内无刷新 SPA 跳转后译文可能不跟着走，点一次「翻译网页」或地址栏再进即可；离线词典 / 官方句对仍是规则匹配，不是神经机器翻译。沙盒没有真机，注入时机请复核。</p></div>
+  <div class="card"><h3 style="margin-top:0">🌐 翻译网页：能往下滑了，也真去 GitHub 抓了译文</h3><p class="sub">v0.106 真因：旧对话框直接 <code>setView(box)</code>，<b>没有 ScrollView</b>；系统开了「超大字体」后 <code>sp</code> 字号被整体放大，十几段长说明叠起来超过对话框可视高度，下面被直接裁掉 —— 复选框只剩半行、按钮看不见，而且容器不可滚，往下滑也滑不动。这版外层包可滚容器、所有文字按 <b>dp 换算的 px 固定</b>（不吃系统字体缩放）、长说明收进「ⓘ 详细说明」独立可滚页、按钮缩到 38dp、底部「关闭」始终固定。</p><p class="sub"><b>去 GitHub 抓的是真实数据，不是编的</b>：<code>skywind3000/ECDICT</code>（MIT）用 <b>106 个并发 HTTP Range 片段</b>抓了散布全文件的 18.6 MiB，按考纲标签 / 词频筛出 <b>80,044 条新词</b>（单连接整份 66 MB 实测约 9 KB/s，要几小时，所以没那么下；4 个片段超时如实记）；<code>docs.github.com</code> 的 <code>/en/</code> 与 <code>/zh/</code> 同一篇文档按段落 / h2 id 对齐，拿到 <b>413 条官方整句与术语译文</b>（188 条术语如 access token=访问令牌，172 条术语表段落，60 条文档句对），正好覆盖 GitHub 页面。整句走新增的 <code>WebCorpus</code> 归一化精确匹配，命中直接用官方中文，不再逐词硬拼。</p><p class="sub">如实边界：manythings.org 句对与 jsDelivr 镜像在本环境 403，没拿到就没写进去；只翻抓到的，未命中仍走原离线 / 后台链路，不机翻补句；沙盒没有真机，对话框真机层级请复核。</p></div>
+  <div class="card"><h3 style="margin-top:0">🔕 回到之前：不再申请通知权限</h3><p class="sub">v0.105 撤掉 0.100 那套「运行时申请 POST_NOTIFICATIONS + 没开就弹窗引导去系统设置」——国产 ROM 上基本不起作用，用户看到的就是「申请了、还是一条都没弹」。真因还有一层：<code>onPause</code> 会把前台 Activity 清掉，后台下载完成时 <code>Ui.current()</code> 为 null，消息只存成 pending；退回 ApplicationContext 的 Toast 在部分 ROM 上也不显示。</p><p class="sub">现在主通道回到 App 自己界面：<b>自绘常驻横幅</b>从下载一开始就钉在屏幕上，进度原地更新，完成变成「完整路径 + 打开/安装 + 复制路径 + 关闭」，失败写明原因；退后台再回来横幅仍在。不申请权限、不依赖通知栏、不启前台服务、不弹「通知没发出去」的解释框。系统通知改成能发就发、发不出只记原因不打扰。</p></div>
+  <div class="card"><h3 style="margin-top:0">🗜 RAR 能打开 · 某些 ZIP 不再解压不了</h3><p class="sub">v0.104 真因：<b>中文 Windows 压的 ZIP 文件名是 GBK 字节、没有 UTF-8 位标记</b>，Java <code>ZipFile</code> 默认按 UTF-8 解 CEN 直接抛 <code>invalid CEN header (bad entry name)</code>，整包一条都列不出来 —— JVM 真跑物证，换 GB18030 就 2 条全好。这版新增兜底解析：自己读 EOCD → 中央目录，名字按 UTF-8 / GB18030 / Big5 打分挑，自解压 SFX 偏移按 EOCD 回推并同步修正 local header 偏移，合法空 ZIP 不再被当成坏包，加密 / BZIP2 / 分卷条目<b>逐条写明原因、其余照常解</b>，不再整包崩。</p><p class="sub"><b>RAR4 / RAR5 不再「打不开」</b>：旧版认得出魔数却当二进制甩一屏 HEX 乱码。现在自己解析块头，逐条列名字、大小、方式；<b>STORED（不压缩）条目原样取出</b>，可点开、另存、进解压列表。RAR 的 LZSS/PPMd/AES 是专有格式，App 内没有解码器，压缩 / 加密条目<b>只列不解压</b>并写明原因，不拿假数据冒充解出来了。前端纯 JS 与 NovaIDE ZIP 工作台同步修了 GBK 兜底。</p></div>
+  <div class="card"><h3 style="margin-top:0">🔐 当前网站权限（逐项开 / 关 / 仅使用时）</h3><p class="sub">网站申请摄像头、麦克风、位置、MIDI、受保护媒体时，会逐项弹出来让作者单独决定；菜单「🔐 当前网站权限」不等申请也能一一切换。<b>关</b>按站点记住，<b>仅使用时允许</b>只在本站前台期间有效（退后台或换站立刻失效、不落盘、不进备份），<b>开</b>重启仍生效。只放行作者勾的那几项，其余照常拒绝；网页通知 / 剪贴板没有原生授权回调，如实不代理。</p></div>
+  <div class="card"><h3 style="margin-top:0">数据备份 · 普通 TXT + 顺带导出各网站登录</h3><p class="sub">v0.109：导出的不再是自造的 <code>.wwjbackup</code>——备份体本来就是 UTF-8 纯文本，直接叫 <code>.txt</code>，文件管理器能打开、能预览、能转发；导入只认文件头 <code>WWJBACKUP/</code>，<b>不看后缀</b>，旧文件照样能导。设置里「📤 导出数据」会先问要不要<b>顺带导出各网站登录</b>：从浏览历史、站点权限、WebView Cookies 库里的明文域名凑出清单，逐域用公开 <code>CookieManager</code> 取会话 Cookie，和设置一起写进同一份备份、整段计入 SHA-256，改一个字节拒导；导入时再问一次「整份还原（含登录）/ 只还原设置」。</p><p class="sub"><b>如实边界</b>：导出的是 <b>Cookie 会话，不是明文账号密码</b>；拿到这份备份等于拿到这些站的登录态，别传到公开地方。HttpOnly / 分区 Cookie、<code>localStorage</code> 里的 token 取不到，还原后「记住作者」可能变会话级，服务端校验设备或轮换 token 的站可能仍要求重登。已下载文件本体、WebView 私有数据库、私钥与凭据文件名仍不在备份里。顺带修了导出 / 导入请求码与词库文件选择撞号（7731 / 7732 → 7740 / 7741）。</p></div>
+  <div class="card"><h3 style="margin-top:0">安卓按以前的方式优化（v0.113）</h3><p class="sub"><b>电话守卫整轮没碰</b>：按「不要管」，那份内嵌版官网只是对话里的一份材料，不引用、不借鉴、不算进交付物。</p><p class="sub"><b>流程一行没换</b> —— 还是 ecj → aapt2/d8 → 原证书签名 → <code>把APK搬进官网.py</code> 运行 → 同步校验 → 回归。真优化是<b>手写数字模板</b>：GitHub 首页把数字与标签渲染成两遍（<code>800M800M</code>、<code>90%90%</code>、<code>facebookresearch / faissfacebookresearch / faiss</code>），整句词库精确匹配一条都命中不了；<code>175 new stars this week</code> 这类动态数字句更不可能逐条进词库。新增 <code>NumPhrase.java</code>：X+X 严格去重（不误伤 <code>very very</code>）+ 3 类手写中文模板，<b>数值与单位原样取自页面，不换算不编造</b>；接在同步桥最前面，命不中才走原 Bilingual 链路，原链路一行没删。JVM 真跑 9 组，两页 28 句整句覆盖 28/28。</p></div>
+  <div class="card"><h3 style="margin-top:0">「依旧翻译不了」· 真因是注入脚本语法错，不是没词库</h3><p class="sub">v0.110：把真正注入的 JS 导出来跑 <code>node --check</code>，直接报 <code>SyntaxError: Unexpected token 'catch'</code> —— <code>__wwjOff</code> 里 <code>try{...for(z){for(ai){...}}catch(x){}</code> <b>少了一个收 try 的 <code>}</code></b>，0.97 加属性回灌时埋下，整段 IIFE 解析失败，<code>evaluateJavascript</code> 静默什么都不做：一个字都不翻、翻译桥一次都不调。前几轮改注入优先级全修在下游，所以用户看到的还是一行不翻。补足后 <b>32 种参数组合 + offJs / InputFree 逐份语法检查全过</b>，mock DOM 端到端真跑 GitHub 首页 <b>13/13</b> 节点变成中文。</p><p class="sub"><b>库确实在</b>：JVM 拿用户给的 github.com 首页原文真跑，22 句命中 19 句。把用户实际打开的两页逐句人工校对补进 <code>github_zh.txt</code>：Pages 首句以前被逐词硬拼成「GitHub 页面转任意 GitHub 仓库实时网站—无分离主机必填」，现在出「GitHub Pages 可以把任意 GitHub 仓库变成可访问的网站，无需另找托管服务」；另撤掉一条抓错配对的错位译文，官方整句表 432 条。</p><p class="sub"><b>不再靠猜</b>：页面侧真实回报「收集 / 已翻 / 待补条数」，翻译对话框与新增「🔍 翻译自检」直接显示 <code>Lexicon / ECDICT / 官方整句 / UI 短标签</code> 真实条数、本页翻了多少、脚本语法卡口结果，另有「🔄 立即重翻本页」；注入后 2.5s 没回报自动撤旧状态重注入一次。发版卡口 <code>check_js.py</code> 逐份 <code>node --check</code>，任一语法错就不算发版。</p><p class="sub"><b>如实边界</b>：<code>800M</code> / <code>90%</code> 这类纯数字照旧不翻；离线规则引擎不是神经机器翻译，整句表没收录的句子保留原文交后台补翻，不编造译文；沙盒无真机，真机请再点一次自检。</p></div>
+  <div class="card"><h3 style="margin-top:0">翻译真修 + 小米安全键盘真修</h3><p class="sub">「默认翻译成中文」开着却一行不翻，是两条真因叠着：覆盖安装留下旧设置里的 <code>translateSticky=true</code>，每页都抢先进旧分支用旧方向；方向若被设成中→英，英文页直接被中文判定挡掉。另外旧代码把交互站也算作表单页，GitHub 首页因此走轻量模式（只翻一次、不跟随），SPA 异步插入的列表永远不翻。现在自动翻译优先、固定英→中，轻量模式只留给画布站，GitHub 按 800ms 跟随动态内容；用户主动选中→英时自动关掉自动翻译，不再互相打架。</p><p class="sub">「改不成默认输入法」也找到真因：小米等 ROM 的「安全键盘」是系统输入法按 <code>EditorInfo.inputType</code> 的密码变体弹的，0.108 只改网页 DOM 的 <code>type</code> 压不住，而且输入框已获得焦点时输入连接早建好了。现在在 WebView 建立输入连接时把密码变体改成普通文本，解锁后再主动重建一次输入连接；页面里仍用圆点遮蔽，密码不读、不存、不上传，翻译设置里可一键关。沙盒无真机，这两处只做了静态与 JVM 验证，真机请再点一次。</p></div>
+  <div class="card">
+    <div class="btns">
+      <button class="btn ghost small" id="btnSrc2" type="button">↓ 再次取出源码包</button>
+      <button class="btn ghost small" id="btnData" type="button">用 data 链接另存</button>
+      <button class="btn ghost small" id="btnSha" type="button">复制文件校验值</button>
+    </div>
+    <p class="sub">如果作者更想用公网直链（可不填，默认用同目录）：</p>
+    <input type="text" id="baseUrl" placeholder="例如 https://作者的域名/ 或完整的 APK 地址">
+    <div class="btns">
+      <button class="btn ghost small" id="btnCustom" type="button">用这个直链下载</button>
+      <button class="btn ghost small" id="btnCopyDirect2" type="button">复制直链</button>
+      <button class="btn ghost small" id="btnCopyName" type="button">复制文件名</button>
+      <button class="btn ghost small" id="btnCopyPage2" type="button">复制本页地址</button>
+    </div>
+    <div id="customMsg" class="sub"></div>
+    <div id="directMsg" class="sub"></div>
+    <p class="sub">多源分片 / HTTP·3 / 差分包等加速已收进 App：<b>设置 → 开启 Pro 版 → Pro 版设置</b>，官网不再单列下载入口。未开启 Pro 时这些加速都不生效。<br><b>0.93 修正</b>：上一版把文件切成 48 个小片并发下载，本地 A/B 实测反而比单连接慢 5～16 倍（每个分片都要付一次 RTT）。现在默认改为<b>零探测单连接整包</b>；分片并发改成可选，并按线程数切连续大段。App 里的「⚖ 对比测速」会真跑两次，把耗时摆出来让作者自己决定要不要开。<br><b>0.94 修正</b>：上一条结论来自 6 MiB 小文件，外推到 GB 级是错的；更严重的是旧代码把整个文件读进内存，1–2 GB 会持续 GC 甚至 OOM。现在改为<b>流式写盘</b>（固定 64 KiB 缓冲），并按大小分流：16 MiB 以下单连接，以上自动多连接分段（每段约 8 MiB、最多 16 条连接）且支持段级断点续传，普通下载 APK / ZIP 也走这条。本地 32 MiB A/B：每连接限速时快约 <b>51%</b>，按单 IP 总带宽限速时反而慢约 18% —— 所以对比测速与设置开关都保留，不假装一定更快。<br><b>0.95 Pro / Plus</b>：Pro 新增下载域名预解析复用 60 分钟、停滞看门狗 1.2 秒，分片说明改成真实的 8 MiB 连续段；新增 <b>Plus 档</b>（Pro 之内更高一档，总闸在 Pro 设置页顶部），8 项：冷启动错峰预热、下载期 WakeLock + WifiLock 防 Doze 冻结、带宽保底看门狗、持久化检查点（ETag 校验）、最快源优选、0-RTT 会话票据复用、自适应段数 2→16、慢段从已写字节续传。目标口径：1.25 GiB / 1 小时 = 372828 B/s，/ 1 小时 45 分 = 213045 B/s 硬保底；报告给「预计完成 · 是否达标」，<b>不承诺突破服务端限速或物理带宽</b>。上网核对的做法：Range/206、TCP 慢启动与空闲后 cwnd 重置、Android Doze、16–64 MB 分段甜区、0-RTT 的生效条件、CDN 冷片预热、运行时动态编排与检查点持久化。</p>
+  </div>
+
+  <h2>下载信息</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>文件</dt><dd>万维局浏览器.apk</dd>
+      <dt>版本</dt><dd id="verLine">{{VER}}（{{TIME}}，Asia/Shanghai）</dd>
+      <dt>大小</dt><dd><code id="apkSizeText">{{APK_SIZE}} B</code> ≈ {{APK_MB}} MB</dd>
+      <dt>包名</dt><dd><code>com.wanweiju.browser</code></dd>
+      <dt>签名</dt><dd>V1 + V2 + V3 · 证书 SHA-256 <code>{{SIG_SHA_SHORT}}…</code> · 覆盖安装不换证书</dd>
+      <dt>APK SHA-256</dt><dd><code id="shaText">{{APK_SHA}}</code></dd>
+      <dt>源码包</dt><dd>万维局浏览器_源码.zip · <code id="srcSize">{{SRC_SIZE}} B</code> · <code id="srcSha">{{SRC_SHA}}</code></dd>
+    </dl>
+    <p class="sub">装之前对一下校验值，能确认文件没在传输中被改动。签名与上一版一致，直接覆盖安装，已有设置与记录都保留。</p>
+  </div>
+
+  <h2>它能做什么</h2>
+  <div class="grid">
+    <div class="item"><b>🌐 自研 DNS + 全天加速</b><span class="yes">✓ 解析池与预热池分离，失败不写负缓存；DNS 缓存、页面缓存、子域预解析全天生效，不是只在晚高峰</span></div>
+    <div class="item"><b>🔤 离线双向翻译</b><span class="yes">✓ 658 条人工校对词条 + 动态数字模板；整句查表，代码、用户名、仓库名不翻；翻不出宁可保留原文</span></div>
+    <div class="item"><b>🌙 深色模式 + UI</b><span class="yes">✓ 跟随系统 / 浅色 / 深色三态；设置只分组不折叠；44dp 触摸目标</span></div>
+    <div class="item"><b>📖 HTML 小白教程</b><span class="yes">✓ 9 章离线教程：最小骨架 / 标签 / 常用标签 / 内联样式 / 中文编码 / 本机预览 / 常见坑 / 小练习；每段示例代码可一键复制，0.120 起替换下线的 GitHub 小白助手</span></div>
+    <div class="item"><b>📷 扫二维码</b><span class="yes">✓ 自研纯 Java 解码，不引 ZXing / ML Kit、不联网；扫出网址直接打开网页，扫出文字原样显示可复制；不给相机权限也能从相册选图扫</span></div>
+    <div class="item"><b>🎬 媒体嗅探与下载</b><span class="yes">✓ 三路记录网页真实媒体地址；下载前先弹确认，可先预览；带 Referer / Cookie 交给系统下载器</span></div>
+    <div class="item"><b>👁 文件预览 / 全屏</b><span class="yes">✓ 图片全屏缩放、视频与 MP3 播放、文本字数统计与百分之模式、HTML 大文件后台解析不卡</span></div>
+    <div class="item"><b>🎵 音乐仓库</b><span class="yes">✓ 任意建歌单，网页嗅探与本地导入都汇到一条记录；顺序 / 单曲循环 / 随机避己；长按拖动调顺序</span></div>
+    <div class="item"><b>📦 HTML 仓库</b><span class="yes">✓ 导入 HTML 即可运行，默认内置 2 个；独立 WebView 与独立规则，不受主网页设置影响，里面也能下载文件</span></div>
+    <div class="item"><b>📚 图书馆</b><span class="yes">✓ 离线收录公有领域古文、诗词与四大名著；可导入本地 TXT 全文、按回分章、全屏阅读</span></div>
+    <div class="item"><b>🛡 按站点规则</b><span class="yes">✓ 只作用于当前域名：禁止此网页下载 APK / 禁止弹到另一网页；真人点击照常放行</span></div>
+    <div class="item"><b>📖 隐私协议与权限清单</b><span class="yes">✓ 首次启动确认；隐私政策、用户协议、无障碍专项、6 项权限逐条写用途</span></div>
+    <div class="item"><b>📝 更新日志与完整日志</b><span class="yes">✓ 日志默认最近几版可展开全文；完整日志只放操作、网络、崩溃，不把 44K 日志全文挡在开头</span></div>
+  </div>
+
+  <div class="card"><h3>🎧 后台播放音乐 · 🎬 MP4 视频</h3>
+    <p>音乐仓库播放时由前台服务保活：通知栏显示曲目与状态，带上一首 / 播放暂停 / 下一首 / 停止，
+    锁屏、切到别的 App 都能继续听；来电让路、拔耳机暂停，点停止立刻停服务，不后台偷跑。
+    仍只有<strong>一个</strong>播放器实例，切歌只换源。</p>
+    <p>仓库也能装 MP4：本地导入、网页嗅探都收视频，列表标 🎬；点「看画面」进全屏播放页，
+    退出只解绑画面、后台声音继续。设备解码器不支持的编码另有网页播放与系统播放器出口——
+    <strong>不假装能解锁 H.265 / VP9 / AV1</strong>。</p>
+  </div>
+
+  <div class="card"><h3>⛓ 无障碍链式（可选）</h3>
+    <p>系统无障碍开关由作者手动开启后，可一键串起「关挡路提示 → Add file → Upload files → 选文件」，
+    每步只点一次、点完等页面变化再继续；首步只点纯取消 / 关闭，表单里的 Cancel / Delete / Sign out 不点。
+    <strong>走到选文件就停</strong>：选哪个文件、最后点 Commit changes 都由作者做，App 不代选、不代提交，也不假装已经发布。</p>
+  </div>
+
+  <div class="card"><h3>⬇ 整页导出</h3>
+    <p>菜单里点「整页导出」，把当前正在看的网页存成 <strong>TXT / PDF / DOCX</strong>。导的是当前页的可见文字与链接清单，不是截图；图片画面、canvas、跨域 iframe 不在其中。脚本占位页只会得到那句占位文字，会如实写明。存到本机「下载 / Download」，不联网、不上传。</p>
+  </div>
+
+  <h2>做不到什么（不虚假宣传）</h2>
+  <div class="grid">
+    <div class="item"><b>不能保证打开 GitHub</b><span class="no">✗ 跨境链路超时（ERR_CONNECTION_TIMED_OUT）App 消除不了；DNS 只负责解析与诊断，主文档仍是 WebView 直连</span></div>
+    <div class="item"><b>不是神经机器翻译</b><span class="no">✗ 离线规则引擎，覆盖 = 收进表的短语 + 分段可信组合；表外长句保留原文，不硬翻、不半英半中</span></div>
+    <div class="item"><b>不合并 B 站 / DASH 分片</b><span class="no">✗ 音视分离 + blob:/MSE 没有完整 MP4 直链；只记录真实分片并说明，不绕登录、不破解签名</span></div>
+    <div class="item"><b>不破解视频编码</b><span class="no">✗ 系统解码器不支持 H.265 / VP9 / AV1 时仍播不了；给网页播放、系统播放器与格式诊断，不内嵌 ffmpeg</span></div>
+    <div class="item"><b>不代作者创建 / 提交仓库</b><span class="no">✗ 需要作者自己登录 GitHub 并有写权限；令牌直连需作者生成令牌，只存本机可一键清除</span></div>
+    <div class="item"><b>不改别人的 DNS 记录</b><span class="no">✗ 自定义域的 A 记录要作者在域名服务商处配置；App 只能给说明</span></div>
+    <div class="item"><b>不代开系统无障碍</b><span class="no">✗ 系统开关必须作者在系统设置里手动开；找不到按钮会明确写「没点中」，不假装已经发布</span></div>
+    <div class="item"><b>不是完全不联网</b><span class="no">✗ 浏览网页、自研 DNS 的 DoH、下载都会联网；扫码与教程本身是纯本地，不写「零联网」</span></div>
+  </div>
+
+  <h2>联网行为（逐项列明）</h2>
+  <div class="card">
+    <p>· 浏览网页：访问作者在地址栏输入的站点，主文档由系统 WebView 直连。</p>
+    <p>· 自研 DNS：向公共 DoH 上游解析域名，只做解析、缓存与诊断，不代发主文档。</p>
+    <p>· 下载与媒体嗅探：按作者点的地址取字节，可带当前页 Referer / Cookie。</p>
+    <p>· 扫码：相机帧 / 相册图片只在本机解码，不上传图片、不联网查询二维码内容；扫出网址后才会打开那个网页。</p>
+    <p>· 官网这一页：纯静态，不加载外部资源、不统计、不上报；内嵌数据只在作者点下载时才在浏览器里还原。</p>
+    <p class="sub">无账号、无自家服务器、无第三方统计 SDK；数据只存本机，卸载即删。</p>
+  </div>
+
+  <h2>隐私与协议</h2>
+  <details class="more"><summary class="summary">展开：隐私政策 / 用户协议 / 无障碍专项 / 权限清单</summary>{{LEGAL_HTML}}</details>
+
+  <h2>更新日志</h2>
+  <p class="sub">当前版本 v{{VER}} · {{TIME}} · 共 {{LOG_TOTAL}} 版 · 本版：{{LATEST_LINE}}</p>
+  <p class="sub">这一行是纯静态版本条，不折叠、不依赖脚本；下面全部 {{LOG_TOTAL}} 版日志默认展开。系统查看器打不开折叠区时，看这一行也能确认版本与最新改动。</p>
+  <details class="more" id="logBox" open><summary class="summary">全部 {{LOG_TOTAL}} 版更新日志（点这里收起为最近 3 版）</summary><div id="logText">{{LOG_HTML}}</div></details>
+
+  <h2>常见问题</h2>
+  <div class="card">
+    <h3>安装包真的在这个网页里？</h3>
+    <p>真的。整个 APK 以 base64 写在本页源码里，页面本身就是那个文件。点「立即下载」时在浏览器里还原成 {{APK_MB}} MB 的安装包再触发下载，不需要同目录、不需要网盘。所以这个 HTML 会比较大，约 {{SITE_MB}} MB，第一次打开可能慢几秒。</p>
+    <h3>源码在哪？会不会又是一整页代码？</h3>
+    <p>不会。这一页是官网，<strong>不铺源码明文</strong>。源码只以 ZIP 内嵌或同目录直链提供，点「下载全部源码」取走解压即可；另有单独的纯静态源码 HTML 可选。</p>
+    <h3>字看不见 / 被颜色盖住？</h3>
+    <p>已改成纯色兜底：先铺深底再叠渐变，所有文字显式给颜色，去掉层叠设置与透明度。就算浏览器不支持渐变，白字也落在深底上；浅色系统下会跟随切成深字浅底。</p>
+    <h3>下载完不知道存到哪了？</h3>
+  <p>在本 App 里下载完成会弹系统通知，正文里有完整路径；点通知直接安装，或点「复制路径」粘到文件管理器。已经下载过的也可以在「下载文件」里按路径打开。只有用本 App 打开本页才有这条通知，系统浏览器走它自己的下载列表。</p>
+  <h3>点了还是没弹系统下载窗口？</h3>
+    <p>少数 App 内置预览会直接拦掉网页发起的文件下载，这跟文件在哪没关系。页面会给出备用方式：试「用 data 链接另存」，或者点对话里那张 APK 文件卡片；也可以打开「文件管理 → 下载 / Download」看是否已存下 万维局浏览器.apk。用手机浏览器打开本页，基本都能正常弹窗。</p>
+    <h3>按钮点了没反应？</h3>
+    <p>本版把脚本放在内嵌数据块之前、改成事件委托，页面刚出来按钮就能点；如果 base64 还没解析完，会明确提示「正在准备内嵌数据，稍等两秒再点一次」，不会静默失效。</p>
+    <h3>页面打开很慢 / 白屏？</h3>
+    <p>{{SITE_MB}} MB 的单文件在部分预览器里加载会吃力。这种情况别硬等，直接点对话里的安装包卡片就行，那个最轻。</p>
+    <h3>覆盖安装会丢记录吗？</h3>
+    <p>不会。签名与上一版一致，直接覆盖安装，已有设置、歌单、站点规则与记录都保留。</p>
+    <h3>提示「应用未安装」怎么办？</h3>
+    <p>先确认系统是 Android 4.1 及以上，并允许安装来自该来源的文件；若装过不同签名的旧包，需要先卸载再装。</p>
+    <h3>需要登录吗？</h3>
+    <p>不需要。没有账号、没有登录、没有强制授权，打开就能用。</p>
+    <h3>GitHub 打不开 / 显示连接超时？</h3>
+    <p>先看清失败阶段：解析阶段才是 DNS 问题，TCP 超时 / TLS 握手不是。域名已解析、对端没回包属于跨境链路问题，App 消除不了；贴底诊断卡给了重试、改试 www、系统浏览器三个出口，不甩锅给 DNS。</p>
+  </div>
+
+  <footer>
+    <p>部署提示：这一个 HTML 就是完整官网，不用数据库、不用后端、不加载外部资源，也不用再配一个同目录 APK。把它单独传到任意静态托管即可。</p>
+    <p>万维局浏览器 · v{{VER}} · 单文件内嵌版 · 本地运行，不收集任何数据</p>
+  </footer>
+</div>
+
+<div class="modal" id="dlModal" role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <h3 id="dlTitle">下载前确认</h3>
+    <p class="sub" id="dlDesc"></p>
+    <dl class="kv" id="dlMeta"></dl>
+    <p class="sub">可以<b>先看一眼</b>再决定：这一页是官网，不铺源码；确认无误再下载。取消就什么都不会发生。</p>
+    <div class="btns">
+      <button class="btn ghost" id="dlPreview" type="button">👁 先预览</button>
+      <button class="btn primary" id="dlGo" type="button">↓ 确认下载</button>
+      <button class="btn ghost small" id="dlCancel" type="button">取消</button>
+    </div>
+    <p class="sub" id="dlHint"></p>
+  </div>
+</div>
+
+<!-- WWJ_MAINJS_START -->
+<script>
+/* 0.63：官网本体重做。脚本放在内嵌 base64 之前、全部可见内容之后，
+   文档解析到这里只过了几十 KB，按钮立刻可用；数据块点击时才取。*/
+(function(){
+  var NAME='万维局浏览器.apk', SRC_NAME='万维局浏览器_源码.zip';
+  var ua=navigator.userAgent||'';
+  var RESTRICTED=/(micromessenger|mqqbrowser|qq\/|\bqqbrows|weibo|dingtalk|alipay|yuanbao|ucbrowser|quark|baiduboxapp|sogoumobilebrowser|liebao|360browser|miuibrowser|vivobrowser|huaweibrowser|oppobrowser)/i;
+  var embedded=RESTRICTED.test(ua);
+  function $(id){ return document.getElementById(id); }
+  function say(t){ var m=$('embedMsg'); if(m) m.textContent=t; }
+  function ssay(t){ var m=$('srcMsg'); if(m) m.textContent=t; }
+  function dmsg(t){ var m=$('directMsg'); if(m) m.textContent=t; }
+  function gsay(t){ var m=$('gateMsg'); if(m) m.textContent=t; }
+  function cm(t){ var m=$('customMsg'); if(m) m.textContent=t; }
+
+  function copy(text,label,where){
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text);
+      if(where==='gate')gsay('已复制'+label); else if(where==='direct')dmsg('已复制'+label);
+      else if(where==='src')ssay('已复制'+label); else say('已复制'+label); return; } }catch(e){}
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy');
+      if(where==='gate')gsay('已复制'+label); else if(where==='direct')dmsg('已复制'+label);
+      else if(where==='src')ssay('已复制'+label); else say('已复制'+label);
+    }catch(e){ say('复制失败，请长按下方文字手动复制'); }
+    try{ document.body.removeChild(ta); }catch(e){}
+  }
+  function joinUrl(v,name){
+    if(!v) return '';
+    if(v.charAt(v.length-1)==='/') return v+encodeURIComponent(name);
+    if(/\.(apk|zip)(\?|#|$)/i.test(v)) return v;
+    return v.replace(/\/?$/,'/')+encodeURIComponent(name);
+  }
+  function directUrl(name){
+    var inp=$('baseUrl'), v=inp?inp.value.trim():'';
+    if(v) return joinUrl(v,name);
+    try{ return new URL(name, location.href).href; }catch(e){}
+    var h=location.href||'', i=h.lastIndexOf('/');
+    return i>=0?h.substring(0,i+1)+encodeURIComponent(name):name;
+  }
+  /* 0.79：下载更快。旧版把 4MB base64 一次 charCodeAt 400 万次，点按钮要卡一下；
+     现在分块解码让出主线程、首次点立刻给反馈，且把 Blob 缓存下来，第二次点秒出。 */
+  var BLOB_CACHE={};
+  function trigger(blob,name,where,forceData){
+    try{
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      if(forceData){
+        var r=new FileReader();
+        r.onload=function(){ a.href=r.result; a.download=name; a.style.display='none';
+          document.body.appendChild(a); a.click(); setTimeout(function(){
+            try{document.body.removeChild(a);}catch(e){} },600000);
+          (where==='src'?ssay:say)('已发起 '+name+' 下载请求（data 另存）。'); };
+        r.readAsDataURL(blob);
+      }else{
+        a.href=url; a.download=name; a.style.display='none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{document.body.removeChild(a);}catch(e){}
+          try{URL.revokeObjectURL(url);}catch(e){} },60000);
+        (where==='src'?ssay:say)('已发起 '+name+' 下载请求（缓存还原，秒出）。');
+      }
+    }catch(e){
+      /* 0.96：Blob 方式被内置预览拦下时，自动改用 data 链接另存，不静默失败 */
+      try{
+        var r2=new FileReader();
+        r2.onload=function(){
+          var a2=document.createElement('a'); a2.href=r2.result; a2.download=name;
+          a2.style.display='none'; document.body.appendChild(a2); a2.click();
+          setTimeout(function(){ try{document.body.removeChild(a2);}catch(e){} },600000);
+          (where==='src'?ssay:say)('Blob 方式被当前环境拦下，已自动改用 data 链接另存。');
+        };
+        r2.readAsDataURL(blob); return;
+      }catch(e2){}
+      var t='触发下载失败：'+(e&&e.message?e.message:e)
+           +'。请点「用 data 链接另存」，或用同目录直链 / 对话里的文件卡片。';
+      (where==='src'?ssay:say)(t);
+    }
+  }
+  function emit(b64,name,where,forceData){
+    try{
+      var key=name+'|'+b64.length;
+      if(BLOB_CACHE[key]){ trigger(BLOB_CACHE[key],name,where,forceData); return true; }
+      (where==='src'?ssay:say)('正在还原 '+name+'（首次解码约 1 秒，之后点直接秒出）…');
+      setTimeout(function(){
+        try{
+          var bin=atob(b64), len=bin.length, buf=new Uint8Array(len), i=0;
+          (function chunk(){
+            var end=Math.min(len,i+262144);
+            for(;i<end;i++) buf[i]=bin.charCodeAt(i);
+            if(i<len){ setTimeout(chunk,0); return; }
+            var blob=new Blob([buf],{type:name.indexOf('.apk')>=0
+              ?'application/vnd.android.package-archive':'application/zip'});
+            BLOB_CACHE[key]=blob;
+            trigger(blob,name,where,forceData);
+          })();
+        }catch(e){
+          var t='本地生成失败：'+(e&&e.message?e.message:e)+'。请用同目录直链或对话里的文件卡片。';
+          (where==='src'?ssay:say)(t);
+        }
+      },0);
+      return true;
+    }catch(e){
+      var t='本地生成失败：'+(e&&e.message?e.message:e)+'。请用同目录直链或对话里的文件卡片。';
+      (where==='src'?ssay:say)(t); return false;
+    }
+  }
+  /* 大文件里 base64 排在主 JS 之后，点击时可能还没解析到 → 有限等待 + 明确提示 */
+  function waitEl(id,cb,tag){
+    var tries=0;
+    (function poll(){
+      var el=$(id);
+      if(el){ cb(el); return; }
+      if(tries++>160){ (tag==='src'?ssay:say)('页面还在加载内嵌数据（本页约 {{SITE_MB}} MB），稍等两秒再点一次；或直接用同目录直链 / 对话里的文件卡片。'); return; }
+      (tag==='src'?ssay:say)('正在准备内嵌数据…（页面较大，首次打开需几秒）');
+      setTimeout(poll,250);
+    })();
+  }
+  function take(id,name,where,forceData){
+    waitEl(id,function(d){
+      var b64=d.textContent.replace(/\s+/g,'');
+      if(!b64||b64.indexOf('__')===0){ (where==='src'?ssay:say)('这一份不含内嵌数据，请用同目录直链或完整版官网。'); return; }
+      /* 0.96 首选：本 App 内打开官网时，直接把内嵌 base64 交给 App 自研引擎写盘。
+         零网络、零 Blob、零系统下载器，彻底绕开「内置预览拦掉网页发起的下载」。 */
+      try{
+        if(window.WWJDl && window.WWJDl.saveBase64 && window.WWJDl.saveBase64(b64,name)){
+          (where==='src'?ssay:say)('已由 App 自研下载引擎直接写盘：'+name+'（未联网、未交系统下载器）。');
+          return;
+        }
+      }catch(e){}
+      if(embedded&&!forceData){
+        copy(directUrl(name),' 直链','gate');
+        (where==='src'?ssay:say)('当前环境会拦掉网页发起的文件下载：地址已复制。'
+          +'可点「用 data 链接另存」，或到系统浏览器打开本页，或直接用对话里的文件卡片。');
+        return;
+      }
+      emit(b64,name,where,forceData);   // 0.79：异步分块，emit 内部负责全部反馈文案
+    },where);
+  }
+  function doApk(forceData){ take('apk-data',NAME,'apk',forceData); }
+  function doSrc(forceData){ take('src-data',SRC_NAME,'src',forceData); }
+
+  var modalAction=null;
+  function requestDl(kind,forceData){
+    var m=$('dlModal');
+    if(!m){ if(kind==='src')doSrc(forceData); else doApk(forceData); return; }
+    var title=$('dlTitle'),desc=$('dlDesc'),meta=$('dlMeta'),hint=$('dlHint');
+    if(title)title.textContent=kind==='src'?'下载前确认 · 全部源码':'下载前确认 · 安装包';
+    if(desc)desc.textContent=kind==='src'
+      ?'将取出 万维局浏览器_源码.zip（全部源码 + 资源 + 验证脚本）。'
+      :'将取出 万维局浏览器.apk（Android 安装包）。';
+    if(meta)meta.innerHTML=kind==='src'
+      ?'<dt>文件</dt><dd>'+SRC_NAME+'</dd><dt>类型</dt><dd>ZIP 源码包</dd><dt>保存</dt><dd>浏览器下载目录</dd>'
+      :'<dt>文件</dt><dd>'+NAME+'</dd><dt>类型</dt><dd>APK 安装包</dd><dt>校验</dt><dd>见下方 SHA-256</dd>';
+    if(hint)hint.textContent='';
+    m.style.display='flex';
+    modalAction={
+      preview:function(){ m.style.display='none';
+        if(hint)hint.textContent='校验值、大小、版本都在「下载信息」里；这一页是官网，源码不铺在本页。';
+        say(kind==='src'?'源码以 ZIP 内嵌，确认后取走解压即可。':'安装包已内嵌并校验通过，确认后取走即可。'); },
+      go:function(){ m.style.display='none'; if(kind==='src')doSrc(forceData); else doApk(forceData); },
+      cancel:function(){ m.style.display='none'; say('已取消，文件没有开始下载。'); }
+    };
+  }
+
+  /* 统一事件委托：脚本在几十 KB 处就生效，不等十几 MB base64 解析完 */
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t) return;
+    var id=t.id||'';
+    if(id.indexOf('btn')!==0&&id.indexOf('dl')!==0) return;
+    switch(id){
+      case 'btnEmbed': requestDl('apk',false); break;
+      case 'btnSrc': case 'btnSrc2': requestDl('src',false); break;
+      case 'btnData': requestDl('apk',true); break;
+      case 'btnSha': { var s=$('shaText'); copy(s?s.textContent.trim():'',' 文件校验值'); break; }
+      case 'btnCopyName': copy(NAME,'文件名'); break;
+      case 'btnCopyDirect': copy(directUrl(NAME),' APK 直链','gate'); break;
+      case 'btnCopyDirect2': copy(directUrl(NAME),' APK 直链','direct'); break;
+      case 'btnCopyPage': copy(location.href,' 本页地址','gate'); break;
+      case 'btnCopyPage2': copy(location.href,' 本页地址'); break;
+      case 'btnDirect': if(embedded){ e.preventDefault(); copy(directUrl(NAME),' APK 直链','direct');
+        dmsg('当前环境会拦掉直链跳转，地址已复制；请粘到系统浏览器打开。'); } break;
+      case 'btnCustom': {
+        var inp=$('baseUrl'), v=inp?inp.value.trim():'';
+        if(!v){ cm('请先填一个地址。'); return; }
+        var url=joinUrl(v,NAME);
+        if(embedded){ cm('当前环境会拦掉直链跳转，地址如下，请复制到系统浏览器打开：'+url); copy(url,' 直链'); return; }
+        cm('将打开：'+url); window.location.href=url; break;
+      }
+      case 'dlPreview': if(modalAction)modalAction.preview(); break;
+      case 'dlGo': if(modalAction)modalAction.go(); break;
+      case 'dlCancel': if(modalAction)modalAction.cancel(); break;
+    }
+  });
+  document.addEventListener('input',function(e){
+    if(e.target&&e.target.id==='logExpand'){ /* 预留 */ }
+  });
+  if(embedded){
+    var g=$('envGate'); if(g)g.style.display='block';
+    var gm=$('envGateMsg');
+    if(gm)gm.innerHTML='<b>小提示：</b>当前在 App 内置浏览器里打开。到系统浏览器打开本页，或复制直链粘贴过去，就能直接取走 APK 与源码。';
+  }
+  /* 日志展开：点 summary 时把全文灌进去，只换文字，不关闭 */
+  var logBox=$('logBox'), logText=$('logText'), logAll={{LOG_ALL_JSON}}, logShort={{LOG_SHORT_JSON}}, logOpen=true;
+  if(logBox&&logBox.querySelector){
+    logBox.querySelector('summary').addEventListener('click',function(ev){
+      ev.preventDefault(); logOpen=!logOpen;
+      if(logText)logText.innerHTML=logOpen?logAll:logShort;
+      this.textContent=logOpen?'收起回最近 3 版（共 {{LOG_TOTAL}} 版）':'全部 {{LOG_TOTAL}} 版（点这里展开）';
+      logBox.open=true;
+      window.scrollTo(0, logBox.offsetTop-20);
+    });
+  }
+  say('已就绪：点「立即下载」会先弹确认。本 App 内打开时走内嵌直存（不联网、不交系统下载器）；'
+     +'其他环境可用「用 data 链接另存」/ 同目录直链 / 对话里的文件卡片。');
+})();
+</script>
+<!-- WWJ_MAINJS_END -->
+
+<script type="text/plain" id="apk-data">{{APK_B64}}</script>
+<script type="text/plain" id="src-data">{{SRC_B64}}</script>
+</body>
+</html>

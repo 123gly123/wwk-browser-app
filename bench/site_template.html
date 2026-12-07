@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B6CF6">
+<meta name="description" content="万维局浏览器官网：如实说明能力边界，提供 APK 直接下载、SHA-256 校验与 GitHub Pages 部署说明。">
+<title>万维局浏览器 · 官网（如实说明版）</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --text:#1f2329; --sub:#6b7280;
+    --line:#e3e6eb; --accent:#3b6cf6; --ok:#1a7f45; --warn:#b42318;
+    --okbg:#ecfdf3; --warnbg:#fef3f2; --code:#0d1117;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11151b; --card:#1e242d; --text:#e9edf3; --sub:#98a1ad;
+           --line:#333a44; --accent:#7fa6ff; --ok:#4ade80; --warn:#fda29b;
+           --okbg:#12291c; --warnbg:#2c1a19; --code:#0d1117; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px 64px}
+  header{background:linear-gradient(135deg,#3b6cf6,#6f4bf6);color:#fff;padding:40px 16px 50px;text-align:center;border-radius:0 0 26px 26px}
+  header .logo{font-size:40px;line-height:1;margin-bottom:10px}
+  header h1{margin:0 0 10px;font-size:27px;letter-spacing:1px}
+  header p{margin:0 auto;max-width:640px;opacity:.94;font-size:14.5px}
+  .badges{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);border-radius:999px;padding:5px 12px;font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:-22px;position:relative;box-shadow:0 8px 28px rgba(23,38,77,.08)}
+  h2{font-size:19px;margin:32px 0 12px;border-left:4px solid var(--accent);padding-left:10px}
+  h3{font-size:15px;margin:18px 0 6px}
+  p{margin:8px 0}
+  .sub{color:var(--sub);font-size:13px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14.5px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{background:var(--card);color:var(--accent);border-color:var(--accent)}
+  .btn.small{min-height:38px;padding:0 14px;font-size:13px;font-weight:500}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  input[type=url],input[type=text]{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+       background:var(--card);color:var(--text);font:14px/1.5 inherit;outline:none}
+  input[type=url]:focus,input[type=text]:focus{border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .item b{display:block;margin-bottom:8px;font-size:15px}
+  .yes,.no{display:block;font-size:13px;margin:4px 0;padding-left:20px;position:relative}
+  .yes:before,.no:before{position:absolute;left:0;font-weight:700}
+  .yes:before{content:"✓";color:var(--ok)} .no:before{content:"✗";color:var(--warn)}
+  .yes{color:var(--text)} .no{color:var(--sub)}
+  ul{padding-left:20px;margin:8px 0} li{margin:6px 0}
+  pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+  pre{background:var(--code);color:#e6edf3;border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6}
+  .note{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--sub);margin-top:14px}
+  .callout{border-radius:14px;padding:14px 16px;font-size:13.5px;margin:14px 0}
+  .callout.warn{background:var(--warnbg);border:1px solid var(--warn);color:var(--text)}
+  .callout.ok{background:var(--okbg);border:1px solid var(--ok);color:var(--text)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-top:12px}
+  .kv dt{color:var(--sub)} .kv dd{margin:0;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+  th{color:var(--sub);font-weight:600}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:40px}
+  a.inline{color:var(--accent)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--sub);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌐</div>
+  <h1>万维局浏览器</h1>
+  <p>一个安卓浏览器。这一页只写它<strong>确实做到</strong>和<strong>确实做不到</strong>的事，不写「解决一切」这类话。下面可以直接下载 APK，并给出校验值与下载不了时的排查办法。</p>
+  <div class="badges">
+    <span class="badge">Android 4.1+（minSdk 16）</span>
+    <span class="badge">V1+V2+V3 签名，覆盖安装不换证书</span>
+    <span class="badge">默认离线优先 · 联网功能逐项明示</span>
+    <span class="badge">深色模式</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2 style="margin-top:4px">先说清楚：为什么之前「这里面下载不了」</h2>
+    <div class="callout warn">
+      旧版页面只有一个 <code>&lt;a href="万维局浏览器.apk" download&gt;</code>。它指向的是<strong>相对路径</strong>：
+      只有 APK 文件和这个 HTML 放在<strong>同一个目录</strong>时才找得到。
+      从聊天、附件预览或单独另存后打开这一页，旁边并没有那个 APK → 点了 404 或毫无反应；
+      而 <code>download</code> 属性在 <code>file://</code>、跨源和部分内置预览里会被忽略。
+      发布到 GitHub Pages 且把 APK 一起放进仓库根目录后，那条静态直链才生效。
+    </div>
+    <p class="sub">这一版把 APK 字节内嵌进页面，点主按钮由浏览器本地生成文件，<strong>不依赖同目录、不依赖服务端</strong>；另外保留 Pages 静态直链和自定义地址两条备用通道。</p>
+  </div>
+
+  <h2>⬇️ 下载 APK（三条通道，任选一条）</h2>
+  <div class="card" style="margin-top:0">
+    <h3 style="margin-top:0">通道 A · 页面内嵌直下 <span class="tag">推荐 · 无需同目录</span></h3>
+    <p class="sub">APK 已内嵌在本页，点击后由浏览器本地组装成文件下载。当前这一份就是本页对应的安装包，校验值见下。</p>
+    <div class="btns">
+      <button class="btn primary" id="btnEmbed" type="button">⬇️ 直接下载 万维局浏览器.apk</button>
+      <button class="btn ghost small" id="btnSha" type="button">复制 SHA-256</button>
+    </div>
+    <div id="embedMsg" class="sub"></div>
+
+    <h3>通道 B · 同目录静态直链 <span class="tag">发布到 Pages 后可用</span></h3>
+    <p class="sub">把 <code>万维局浏览器.apk</code> 与本页一起放在仓库根目录，下面这个按钮就是 GitHub Pages 上的真实下载地址。</p>
+    <div class="btns"><a class="btn ghost" href="万维局浏览器.apk" download>从本页同目录下载 APK</a></div>
+
+    <h3>通道 C · 自定义下载地址 <span class="tag">APK 放在别处时用</span></h3>
+    <p class="sub">填一个 URL 前缀或完整地址（例如 <code>https://你的名字.github.io/仓库名/</code>），再点拼接下载。</p>
+    <input type="url" id="baseUrl" placeholder="https://用户名.github.io/仓库名/  或  https://…/万维局浏览器.apk">
+    <div class="btns">
+      <button class="btn ghost small" id="btnCustom" type="button">用这个地址下载</button>
+      <button class="btn ghost small" id="btnCopyName" type="button">复制文件名</button>
+    </div>
+    <div id="customMsg" class="sub"></div>
+
+    <h3>这一份文件的信息</h3>
+    <dl class="kv">
+      <dt>版本</dt><dd>__APK_VERSION__（__BUILD_TIME__，Asia/Shanghai）</dd>
+      <dt>文件名</dt><dd>万维局浏览器.apk</dd>
+      <dt>大小</dt><dd>__APK_SIZE__ 字节</dd>
+      <dt>SHA-256</dt><dd><code id="shaText">__APK_SHA256__</code></dd>
+      <dt>签名</dt><dd>V1 + V2 + V3，包名 <code>com.wanweiju.browser</code>，与旧版同一证书，可直接覆盖安装</dd>
+    </dl>
+    <div class="callout ok" id="embedOk" style="display:none">已触发下载。若浏览器把文件保存成别的名字，请改回 <code>万维局浏览器.apk</code> 再安装。</div>
+    <div class="note">
+      点了还是没反应？按顺序看：① 浏览器是否禁用了脚本/下载权限；② 换系统浏览器或 Chrome 打开本页再点通道 A；
+      ③ 用通道 C 填一个能直连 APK 的地址；④ 直接在聊天里点「万维局浏览器.apk」那个附件下载。
+      页面不会假装下载成功，按钮状态会如实提示。
+    </div>
+  </div>
+
+  <h2>做到了什么 / 做不到什么</h2>
+  <div class="grid">
+    <div class="item"><b>🌐 自研 DNS 与加速</b>
+      <span class="yes">解析池与预热池分离，失败不写负缓存；GitHub 主文档失败给贴底诊断卡而非全屏遮住</span>
+      <span class="no">改不了运营商线路与跨境链路：站点本身不通时，DNS 再优也打不开</span></div>
+    <div class="item"><b>🔤 离线双向翻译</b>
+      <span class="yes">607 条人工校对词条；pages.github.com / docs.github.com 打开即翻；整句查表，翻不出保留原文</span>
+      <span class="no">不是神经机器翻译、不是大模型；未收录的长句会保留原文，不会硬编</span></div>
+    <div class="item"><b>🌙 深色模式</b>
+      <span class="yes">App 界面跟随系统 / 浅色 / 深色三态，控件颜色统一走主题</span>
+      <span class="no">网页深色依赖系统 WebView 版本；不支持时只改 App 界面，不改网站配色</span></div>
+    <div class="item"><b>🐙 GitHub 小白助手</b>
+      <span class="yes">双必填直达仓库；自动进添加文件页、按可见文本点按钮、填内容并点提交；可选官方 REST API 直连</span>
+      <span class="no">自动点击依赖 GitHub 当前页面结构，改版会失效并提示手动点；需要登录与写权限</span></div>
+    <div class="item"><b>📄 GitHub Pages 操作</b>
+      <span class="yes">可发布内置官网、配置 main/(root) 发布源、建 404.html、填自定义域、勾 Enforce HTTPS、取消发布（二次确认）</span>
+      <span class="no">DNS 记录要你在域名服务商处配；Jekyll / 自定义工作流只给文档入口，不自动改构建</span></div>
+    <div class="item"><b>🤖 机器客服</b>
+      <span class="yes">设置里任何问题都给同一份离线操作指引，附 8 个快捷按钮</span>
+      <span class="no">不是 AI、不联网、不读问题内容，也不会针对具体故障给新答案</span></div>
+    <div class="item"><b>🛡 点击安全层</b>
+      <span class="yes">广告隐藏只用明确广告平台白名单，不再误伤正常按钮</span>
+      <span class="no">广告与正文混在同一容器时，本地规则做不到 100% 拦截</span></div>
+    <div class="item"><b>📚 搜索与来源</b>
+      <span class="yes">172 个检索源、自建索引与 BM25，结果逐条标来源，可看每版改了什么与时间</span>
+      <span class="no">不是云端千亿级全网索引；覆盖 = 抓过的检索页 + 本地索引，达不到 Chrome / Edge 的规模</span></div>
+  </div>
+
+  <h2>联网行为（如实列出，不写「不上传数据」）</h2>
+  <div class="note">
+    <p>· 地址栏打开网页、第三方检索启用时会把<strong>查询词</strong>发给你所选的检索站点；纯本地模式不发。</p>
+    <p>· 翻译默认离线；开启公共翻译引擎后，只把「离线翻不出的句子」发给对应端点，可一键关成零联网。</p>
+    <p>· 令牌直连模式会把仓库内容与提交请求发到 <code>api.github.com</code>；令牌只存本机、可清除，不填令牌就不启用。</p>
+    <p>· 页面本身是静态 HTML，不含统计脚本、不加载外部 CDN、不回传访问记录。</p>
+  </div>
+
+  <h2>🚀 这一页怎么发到 GitHub Pages</h2>
+  <ul>
+    <li>菜单 →「GitHub 小白助手」→「一键发布官网到 GitHub Pages」</li>
+    <li>填 <b>用户名</b> 和 <b>仓库名称</b>（两个都必填；地址明文显示、可选中复制，不是密码）</li>
+    <li>App 尝试新建 <code>index.html</code> 写入本页内容、提交，并进 Settings → Pages 配置发布源</li>
+    <li>再<strong>把 APK 文件也放到同一仓库根目录</strong>，通道 B 的下载按钮才会真的有文件</li>
+    <li>站点地址：项目站 <code>https://用户名.github.io/仓库名/</code>；仓库名等于 <code>用户名.github.io</code> 时为 <code>https://用户名.github.io/</code></li>
+  </ul>
+  <p class="sub">依据 pages.github.com 与 GitHub 官方文档：Settings → Pages → Build and deployment → 从分支部署 → main / (root) → Save；项目站点入口文件为根目录 index.html。首次部署可能等 1–10 分钟。</p>
+  <div class="callout warn">通道 A 的内嵌数据只在<strong>交付版官网 HTML</strong> 里。App 内置并发布到 Pages 的是轻量版（不含内嵌 APK），所以 Pages 站点请用通道 B/C，并把 APK 一起传上去。</div>
+
+  <h2>📦 文件说明</h2>
+  <table>
+    <tr><th>文件</th><th>用途</th></tr>
+    <tr><td><code>万维局浏览器.apk</code></td><td>安装包；与旧版同一证书，覆盖安装即可</td></tr>
+    <tr><td><code>万维局浏览器官网.html</code></td><td>本页（交付版，含内嵌 APK，可离线直下）</td></tr>
+    <tr><td><code>app/assets/wwj_site_index.html</code></td><td>内置轻量版，用于一键发布到 Pages，不含内嵌数据</td></tr>
+    <tr><td><code>app/assets/wwj_site_404.html</code></td><td>可选自定义 404 页面，放仓库根目录生效</td></tr>
+    <tr><td><code>万维局浏览器_源码.zip</code></td><td>完整源码、官网模板、生成脚本与验证脚本</td></tr>
+  </table>
+
+  <h2>🔒 边界与如实说明</h2>
+  <div class="note">
+    <p>· 助手动作发生在你已登录的 WebView 页面内；令牌直连需要你自己生成细粒度访问令牌并有写权限。</p>
+    <p>· GitHub 改版会让按钮文案 / 选择器 / README 勾选失效，脚本会明确提示手动点哪一步，不假装成功；取消发布会删除当前部署，已做二次确认。</p>
+    <p>· 验证为 JVM 逻辑 + 脚本语法 + 构建校验，<strong>不是真机 WebView 抓包</strong>；沙箱跑不了 Android，真机表现以实际使用为准。</p>
+    <p>· 这个页面是<strong>静态介绍与下载页，不是网页版浏览器</strong>；浏览器本体只有 APK，没有可用的 HTML 网页版。</p>
+    <p>· 更新日志只记功能描述与技术原因，不收录对话原文。</p>
+  </div>
+
+  <footer>
+    <p>万维局浏览器 · 官网（如实说明版）· 可托管于 GitHub Pages</p>
+    <p><a class="inline" href="https://pages.github.com">GitHub Pages 文档</a> · <a class="inline" href="https://github.com">GitHub</a></p>
+  </footer>
+</div>
+
+<!--WWJ_EMBED_BEGIN-->
+<script type="text/plain" id="apk-data">__APK_BASE64__</script>
+<!--WWJ_EMBED_END-->
+
+<script>
+(function(){
+  var NAME='万维局浏览器.apk', data=document.getElementById('apk-data');
+  var embedBtn=document.getElementById('btnEmbed'), msg=document.getElementById('embedMsg');
+  var embedOk=document.getElementById('embedOk');
+  function say(t){ if(msg) msg.textContent=t; }
+  function copy(text,label){
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text); say('已复制'+label); return;
+      }
+    }catch(e){}
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand('copy'); say('已复制'+label); }
+    catch(e){ say('复制失败，请长按下方文字手动复制'); }
+    document.body.removeChild(ta);
+  }
+  if(!data){
+    embedBtn.disabled=true;
+    say('这是轻量版（用于发布到 Pages），不含内嵌 APK。请用通道 B 或通道 C，并把 APK 放到同目录。');
+  }else{
+    var b64=data.textContent.replace(/\s+/g,'');
+    if(!b64||b64.indexOf('__APK')===0){
+      embedBtn.disabled=true; say('内嵌数据为空，请用通道 B/C 或聊天里的 APK 附件。');
+    }else{
+      say('已就绪：'+Math.round(b64.length*3/4/1024)+' KB 内嵌数据，点击即本地生成文件。');
+      embedBtn.addEventListener('click',function(){
+        try{
+          var bin=atob(b64), len=bin.length, buf=new Uint8Array(len);
+          for(var i=0;i<len;i++) buf[i]=bin.charCodeAt(i);
+          var blob=new Blob([buf],{type:'application/vnd.android.package-archive'});
+          var url=URL.createObjectURL(blob);
+          var a=document.createElement('a');
+          a.href=url; a.download=NAME; a.style.display='none';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){
+            try{ document.body.removeChild(a); }catch(e){}
+            try{ URL.revokeObjectURL(url); }catch(e){}
+          },60000);
+          if(embedOk) embedOk.style.display='block';
+          say('已向浏览器发起下载（'+NAME+'）。若没看到下载提示，请看下方排查顺序。');
+        }catch(e){ say('本地生成失败：'+(e&&e.message?e.message:e)+'。请改用通道 B/C。'); }
+      });
+    }
+  }
+  document.getElementById('btnSha').addEventListener('click',function(){
+    copy(document.getElementById('shaText').textContent.trim(),' SHA-256');
+  });
+  document.getElementById('btnCopyName').addEventListener('click',function(){ copy(NAME,'文件名'); });
+  document.getElementById('btnCustom').addEventListener('click',function(){
+    var v=document.getElementById('baseUrl').value.trim();
+    var cm=document.getElementById('customMsg');
+    if(!v){ cm.textContent='请先填一个地址。'; return; }
+    var url=v;
+    if(v.charAt(v.length-1)==='/') url=v+encodeURIComponent(NAME);
+    else if(!/\.apk(\?|#|$)/i.test(v)) url=v.replace(/\/?$/,'/')+encodeURIComponent(NAME);
+    cm.textContent='将打开：'+url;
+    window.location.href=url;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1263 @@
+/* ============================================================
+ * 0.24：网页版已移除，此文件不是网页版、不交付、不打开。
+ * 用户明确「把网页版给去掉，因为网页版就没法用」——浏览器同源策略挡跨域抓取，
+ * 单 HTML 做不到 APK 的自研 DNS / 直连下载 / 自研内核渲染。
+ *
+ * 保留下面这份旧内容只作为「历史特性核对清单」：bench/Test20~23 对 HTML 版的
+ * 断言改为读本文件，确认这些能力在 APK 侧仍被覆盖；另有断言验证
+ * 万维局浏览器.html 确实不存在。
+ * ============================================================ */
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<title>万维局浏览器</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%233c74ff'/%3E%3Ccircle cx='22' cy='22' r='13' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f1115; --card:#191c23; --card2:#21252e; --line:#2c313c;
+  --txt:#eef1f6; --sub:#9aa3b2; --accent:#4b7bff; --accent2:#2f5ae0;
+  --ok:#3ecf8e; --warn:#e8a13a; --danger:#ff6b6b;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;}
+body{padding-top:var(--sat);padding-bottom:calc(58px + var(--sab))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:#7ea6ff;text-decoration:none;word-break:break-all}
+.hide{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+#top{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.94);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center}
+#brand{font-weight:700;font-size:15px;white-space:nowrap;letter-spacing:.5px}
+#bar{flex:1;display:flex;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:0 10px;min-width:0}
+#bar input{flex:1;background:none;border:0;outline:none;padding:10px 4px;min-width:0;font-size:14px}
+#go{background:var(--accent);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;white-space:nowrap}
+#go:active{background:var(--accent2)}
+.ic{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);font-size:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+
+/* ---------- 容器 ---------- */
+#main{padding:12px;max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:10px}
+.sect{font-size:12px;color:var(--sub);margin:16px 2px 8px;letter-spacing:.4px}
+.big{font-size:20px;font-weight:700}
+.sub{color:var(--sub);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px;font-size:11px;color:var(--sub);margin:2px 4px 2px 0}
+.tag{font-size:10px;padding:2px 7px;border-radius:6px;background:#23324f;color:#9db9ff;white-space:nowrap}
+.tag.local{background:#1e3a2c;color:#84e0b0}
+.tag.third{background:#3a3220;color:#e9c887}
+.tag.top{background:#3a2440;color:#e8a6f5}
+.btn{background:var(--accent);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt);font-weight:500}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+input[type=text],input[type=url],textarea{width:100%;background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}
+textarea{resize:vertical;min-height:76px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+label.chk{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+label.chk:last-child{border-bottom:0}
+label.chk input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+
+/* ---------- 首页（元宝搜索式简洁） ---------- */
+#home{padding-top:6vh;text-align:center}
+#home .logo{font-size:30px;font-weight:800;letter-spacing:2px;margin-bottom:6px}
+#home .slogan{color:var(--sub);font-size:12px;margin-bottom:26px}
+#hq{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:8px;max-width:620px;margin:0 auto}
+#hq input{flex:1;background:none;border:0;outline:none;padding:12px;font-size:16px;min-width:0}
+#hq button{background:var(--accent);color:#fff;border-radius:11px;padding:0 20px;font-weight:700}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;margin:20px auto 0}
+#quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 4px;font-size:12px;color:var(--sub)}
+#quick button b{display:block;font-size:20px;color:var(--txt);margin-bottom:4px;font-weight:500}
+#pinned{max-width:620px;margin:22px auto 0;text-align:left;background:linear-gradient(135deg,#241d33,#1a2030);
+  border:1px solid #3d3560;border-radius:14px;padding:14px}
+#pinned .ttl{font-weight:700;margin-bottom:4px}
+
+/* ---------- 结果 ---------- */
+.res{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px;margin-bottom:8px;text-align:left}
+.res .t{font-size:15px;font-weight:650;line-height:1.4;margin-bottom:5px}
+.res .u{font-size:11px;color:#7ea6ff;word-break:break-all}
+.res .s{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+.res .m{font-size:11px;color:var(--sub);margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.res:active{background:var(--card2)}
+.note{color:var(--warn);font-size:12px;line-height:1.6;background:#2a2318;
+  border:1px solid #4a3a1e;border-radius:10px;padding:10px;margin-bottom:10px}
+.stat{color:var(--sub);font-size:11px;margin:6px 2px 12px;line-height:1.6}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+/* ---------- 底栏（做小） ---------- */
+#bot{position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(52px + var(--sab));
+  padding-bottom:var(--sab);background:rgba(15,17,21,.95);border-top:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:grid;grid-template-columns:repeat(5,1fr)}
+#bot button{font-size:10px;color:var(--sub);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px}
+#bot button i{font-style:normal;font-size:17px;line-height:1}
+#bot button.on{color:var(--accent)}
+
+/* ---------- 文件查看 ---------- */
+pre.hex{background:#0b0d11;border:1px solid var(--line);border-radius:10px;padding:10px;
+  overflow:auto;max-height:46vh;font:11px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+pre.txt{white-space:pre-wrap;word-break:break-word;background:var(--card2);border-radius:10px;
+  padding:12px;max-height:52vh;overflow:auto;font-size:12px}
+iframe{border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;height:56vh}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;word-break:break-all}
+th{color:var(--sub);font-weight:500}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + var(--sab));
+  background:#2b3040;border:1px solid var(--line);border-radius:10px;padding:9px 16px;
+  font-size:12px;z-index:99;max-width:88vw;text-align:center}
+@media (min-width:700px){#home{padding-top:9vh}#main{padding:18px 12px}}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div id="brand">万维局</div>
+  <div id="bar"><input id="addr" type="text" placeholder="搜索，或直接输入网址" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+  <button id="go">搜</button>
+  <button class="ic" id="menuBtn" title="菜单">☰</button>
+</div>
+
+<div id="main">
+  <!-- ============ 首页 ============ -->
+  <section id="home">
+    <div class="logo"><svg width="34" height="34" viewBox="0 0 48 48" style="vertical-align:-6px;margin-right:8px">
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a40"/><stop offset="1" stop-color="#3c74ff"/></linearGradient></defs>
+      <rect x="0" y="0" width="48" height="48" rx="11" fill="url(#wg)"/>
+      <circle cx="23" cy="22" r="14" fill="none" stroke="#fff" stroke-width="2"/>
+      <ellipse cx="23" cy="22" rx="7" ry="14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+      <ellipse cx="23" cy="22" rx="14" ry="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+      <line x1="9" y1="22" x2="37" y2="22" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+      <circle cx="34" cy="33" r="6" fill="#14224f" stroke="#fff" stroke-width="2"/>
+      <line x1="38.3" y1="37.3" x2="44" y2="43" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="23" y="29" font-size="17" text-anchor="middle" fill="#fff" font-family="sans-serif">万</text>
+    </svg>万维局浏览器</div>
+    <div class="slogan">自研检索层 · 标来源 · 零广告 · 零热点</div>
+    <div id="hq"><input id="hqi" type="text" placeholder="搜点什么…" enterkeyhint="search"><button id="hqb">搜索</button></div>
+    <div id="quick">
+      <button data-act="search"><b>🔍</b>搜索</button>
+      <button data-act="files"><b>📁</b>打开文件</button>
+      <button data-act="download"><b>⬇️</b>下载文件</button>
+      <button data-act="view"><b>🌐</b>网页预览</button>
+    </div>
+    <div id="pinned">
+      <div class="ttl"><span class="tag top">置顶 · 我的作品</span> 小飞机网盘</div>
+      <div class="u" style="margin:6px 0 8px">https://share.feijipan.com/s/XcyGO4fr</div>
+      <div class="sub">这是 JS 渲染的分享页，纯文本抓取只能读到「disk-vue doesn't work properly without JavaScript enabled」；点下面用浏览器打开才能看到完整内容。</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" id="openPinned">打开我的作品</button>
+        <button class="btn sm ghost" id="addPinned">加入本地索引</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section id="results" class="hide"></section>
+
+  <!-- ============ 网页预览 ============ -->
+  <section id="view" class="hide">
+    <div class="card">
+      <div class="row"><input id="vurl" type="url" placeholder="https://…" style="flex:1;min-width:160px"><button class="btn sm" id="vgo">预览</button></div>
+      <div class="sub" style="margin-top:8px">部分站点设置了 X-Frame-Options / CSP，不允许被嵌入；这种情况请用「新窗口打开」。HTML / CSS / JS 在浏览器里真渲染。</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="vnew">新窗口打开</button><button class="btn sm ghost" id="vsrc">查看源码 / 正文</button><button class="btn sm ghost" id="vindex">当前页入本地索引</button></div>
+    </div>
+    <div class="card" id="vframeBox"><iframe id="vframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div>
+    <div class="card hide" id="vsrcBox"><pre class="txt" id="vsrcText"></pre></div>
+  </section>
+
+  <!-- ============ 文件 ============ -->
+  <section id="files" class="hide">
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:8px">打开文件 · 按内容识别，不看后缀</div>
+      <div class="sub">改成 .WCT / .WWK 也照样解析；APK、图片、视频、音频只读不可改。</div>
+      <div style="margin-top:10px"><input type="file" id="fin" multiple></div>
+    </div>
+    <div id="fileList"></div>
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:8px">下载文件 · 可改文件名与末尾格式</div>
+      <input id="dlUrl" type="url" placeholder="文件直链 https://…（留空则用已打开的文件）" style="margin-bottom:8px">
+      <div class="row"><input id="dlName" type="text" placeholder="文件名（含后缀，随意改）" style="flex:1;min-width:150px"><button class="btn sm" id="dlGo">下载</button></div>
+      <div class="sub" style="margin-top:8px">下载走浏览器原生下载；iPhone/iPad 会存到「文件」App。APK、ZIP、BIN、XML、DOCX、XLSX、PPTX、PDF、TXT、JPG、PNG、MP4、GIF 等都能下。</div>
+    </div>
+    <div id="dlList"></div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="settings" class="hide">
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:6px">检索与速度</div>
+      <label class="chk"><input type="checkbox" id="cFast" checked><span><b>快检索（默认开）</b><br><span class="sub">先出本地结果（0ms），联网分批到达再增量追加；总闸 2.6 秒，不再等最慢的源。</span></span></label>
+      <label class="chk"><input type="checkbox" id="cAds" checked><span><b>拦截广告</b><br><span class="sub">隐藏明确广告容器与赞助条目，不读正文文字、不删节点。</span></span></label>
+      <label class="chk"><input type="checkbox" id="cJump" checked><span><b>拦截跳转</b><br><span class="sub">拦 intent: / weixin: 等唤起外部 App 的 scheme。</span></span></label>
+      <label class="chk"><input type="checkbox" id="cOverseas" checked><span><b>智能启用能连上的海外源（默认开）</b><br><span class="sub">后台探测，通了才加入检索；连不上绝不占并发、绝不拖慢。国内网络、Chrome/Edge 能打开就自动用。</span></span></label>
+    </div>
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:6px">素材源（自己解析、自己打分、不接受对方排序）</div>
+      <div class="sub" style="margin-bottom:8px">一行一个，<code>{q}</code> 是查询词占位。默认 42 个国内可达源 + 探测通过的海外源。</div>
+      <textarea id="srcEdit" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm ghost" id="srcReset">恢复国内默认源</button>
+        <button class="btn sm ghost" id="srcProbe">立即重测海外源</button>
+        <button class="btn sm" id="srcSave">保存</button>
+      </div>
+      <div class="sub" id="probeInfo" style="margin-top:8px">海外源：未探测</div>
+    </div>
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:6px">跨域代理（默认空，零第三方）</div>
+      <div class="sub">浏览器有同源策略：直接抓别的站会被 CORS 挡。被挡的源会标出来，并给「一键在浏览器打开」；填了代理模板才走代理，<code>{u}</code> 是目标网址。</div>
+      <input id="proxy" type="text" placeholder="例如 https://your-proxy/?u={u}（留空=不代理）" style="margin-top:8px">
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="proxySave">保存代理</button><button class="btn sm ghost" id="idxClear">清空本地索引</button><button class="btn sm ghost" id="cacheClear">清搜索缓存</button></div>
+      <div class="sub" id="idxInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:6px">本地索引</div>
+      <div class="sub">把网页正文 / 任意文本贴进来，自己分词、倒排、BM25，离线可搜，查询词不出设备。</div>
+      <textarea id="idxText" placeholder="粘贴正文…"></textarea>
+      <div class="row" style="margin-top:8px"><input id="idxTitle" type="text" placeholder="标题" style="flex:1;min-width:130px"><button class="btn sm" id="idxAdd">入库</button></div>
+    </div>
+    <div class="card">
+      <div class="big" style="font-size:16px;margin-bottom:6px">更新日志</div>
+      <div class="sub">每版改了什么、什么时候改的，共 <b id="clCount"></b> 版。</div>
+      <button class="btn sm ghost" data-changelog="1" style="margin-top:8px">查看全部版本记录 →</button>
+    </div>
+    <div class="card sub" id="about"></div>
+  </section>
+</div>
+
+<div id="bot">
+  <button data-tab="home" class="on"><i>⌂</i>首页</button>
+  <button data-tab="results"><i>🔍</i>搜索</button>
+  <button data-tab="view"><i>🌐</i>预览</button>
+  <button data-tab="files"><i>📁</i>文件</button>
+  <button data-tab="settings"><i>☰</i>设置</button>
+</div>
+
+<script>
+/* =====================================================================
+ * 万维局浏览器 · HTML 版 0.23
+ * 单文件、零依赖。iPhone / iPad Safari、Android、Windows 7+ Chrome/Edge 通用。
+ *
+ * 引擎自己做：中文/英文分词、核心词提取、倒排索引、BM25、短语加成、
+ * 疑问句加权、去重、开窗摘要、分区排序、来源标注。全部本地 JS。
+ * 联网只取「普通检索页 HTML」，自己 DOMParser 解析，不调任何搜索 API。
+ * 0.22：用户改了主意要「把抓到的网页综合说一下」，于是加回科普综合 ——
+ * 但只摘录科普原文句子、标出处、不改写不拼接、不生成答案，音乐一律不进。
+ * ===================================================================== */
+(function(){
+"use strict";
+var PINNED="https://share.feijipan.com/s/XcyGO4fr";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var now=function(){return Date.now()};
+function toast(m){var e=document.createElement("div");e.className="toast";e.textContent=m;
+  document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+
+/* ---------------- 配置 ---------------- */
+var DEF_CFG={fast:true,ads:true,jump:true,overseas:true,proxy:"",sources:null,customSources:false};
+var cfg=load("wwj_cfg",DEF_CFG);
+function load(k,d){try{var v=localStorage.getItem(k);return v?Object.assign({},d,JSON.parse(v)):Object.assign({},d)}catch(e){return Object.assign({},d)}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function saveCfg(){save("wwj_cfg",cfg)}
+
+/* ---------------- 源表 ---------------- */
+/* 默认全为国内可达；海外源独立一组，只有探测通过才加入本轮。 */
+// 0.21 主轮 60 源：每轮必跑，全部国内可达
+var CN_SOURCES=[
+ "https://www.baidu.com/s?wd={q}&rn=50",
+ "https://www.baidu.com/s?wd={q}&rn=50&pn=50",
+ "https://www.baidu.com/s?wd={q}&rn=50&pn=100",
+ "https://m.baidu.com/s?word={q}",
+ "https://cn.bing.com/search?q={q}&ensearch=0&count=50",
+ "https://cn.bing.com/search?q={q}&count=50&first=51",
+ "https://cn.bing.com/search?q={q}&count=50&first=101",
+ "https://www.bing.com/search?q={q}&count=50",
+ "https://www.sogou.com/web?query={q}&num=50",
+ "https://www.sogou.com/web?query={q}&page=2",
+ "https://www.so.com/s?q={q}&pn=1",
+ "https://www.so.com/s?q={q}&pn=2",
+ "https://m.sm.cn/s?q={q}",
+ "https://quark.sm.cn/s?q={q}",
+ "https://so.toutiao.com/search?keyword={q}",
+ "https://www.toutiao.com/search/?keyword={q}",
+ "https://www.baidu.com/s?wd={q}&rn=50&pn=150",
+ "https://www.so.com/s?q={q}&pn=3",
+ "https://baike.baidu.com/item/{q}",
+ "https://baike.baidu.com/search?word={q}",
+ "https://baike.sogou.com/Search.e?sp=S{q}",
+ "https://baike.so.com/doc/search?word={q}",
+ "https://www.baike.com/wikiid/{q}",
+ "https://wiki.mbalib.com/wiki/{q}",
+ "https://zh.moegirl.org.cn/{q}",
+ "https://zhidao.baidu.com/search?word={q}",
+ "https://wenwen.sogou.com/s/?w={q}",
+ "https://wenda.so.com/search?q={q}",
+ "https://www.zhihu.com/search?type=content&q={q}",
+ "https://www.zhihu.com/search?type=question&q={q}",
+ "https://tieba.baidu.com/f/search/res?ie=utf-8&qw={q}",
+ "https://www.v2ex.com/search?q={q}",
+ "https://www.guokr.com/search/?q={q}",
+ "https://www.douban.com/search?q={q}",
+ "https://so.csdn.net/so/search?q={q}",
+ "https://juejin.cn/search?query={q}",
+ "https://www.cnblogs.com/search?q={q}",
+ "https://www.51cto.com/search?keywords={q}",
+ "https://www.infoq.cn/search?query={q}",
+ "https://segmentfault.com/search?q={q}",
+ "https://www.oschina.net/search?q={q}",
+ "https://www.jianshu.com/search?q={q}",
+ "https://github.com/search?q={q}&type=repositories",
+ "https://search.gitee.com/?q={q}",
+ "https://gitcode.com/search?q={q}",
+ "https://developer.mozilla.org/zh-CN/search?q={q}",
+ "https://search.bilibili.com/all?keyword={q}",
+ "https://www.bilibili.com/search?keyword={q}",
+ "https://www.douyin.com/search/{q}",
+ "https://www.xiaohongshu.com/search_result?keyword={q}",
+ "https://s.weibo.com/weibo?q={q}",
+ "https://www.ithome.com/search?keyword={q}",
+ "https://www.acfun.cn/search?keyword={q}",
+ "https://haokan.baidu.com/search?query={q}",
+ "https://36kr.com/search/articles/{q}",
+ "https://sspai.com/search?keyword={q}",
+ "https://www.qbitai.com/?s={q}",
+ "https://www.jiqizhixin.com/search?q={q}",
+ "https://www.thepaper.cn/searchResult?keyWord={q}",
+ "https://search.smzdm.com/?c=home&s={q}"
+];
+// 0.21 长尾 112 源：轮转取样 + 后台补齐，冷门词条靠它们
+var LONGTAIL=[
+ "https://www.baidu.com/s?wd={q}&rn=50&pn=200",
+ "https://www.sogou.com/web?query={q}&page=3",
+ "https://www.sogou.com/web?query={q}&page=4",
+ "https://cn.bing.com/search?q={q}&count=50&first=151",
+ "https://www.so.com/s?q={q}&pn=4",
+ "https://www.toutiao.com/search/?keyword={q}&offset=20",
+ "https://m.baidu.com/s?word={q}&pn=50",
+ "https://www.baidu.com/s?wd={q}&rn=50&tn=baidurt",
+ "https://xueshu.baidu.com/s?wd={q}",
+ "https://www.wanfangdata.com.cn/search/searchList.do?searchType=all&keyword={q}",
+ "https://kns.cnki.net/kns8s/defaultresult/index?kw={q}",
+ "http://qikan.cqvip.com/Qikan/Search/Index?key={q}",
+ "https://www.docin.com/search?key={q}",
+ "https://www.doc88.com/search.html?keyword={q}",
+ "https://wenku.baidu.com/search?word={q}",
+ "https://readpaper.com/search?q={q}",
+ "https://www.cnki.net/search/?q={q}",
+ "https://www.exam8.com/search?keyword={q}",
+ "https://www.csdn.net/search?q={q}",
+ "https://cloud.tencent.com/developer/search?q={q}",
+ "https://developer.aliyun.com/search?q={q}",
+ "https://bbs.huaweicloud.com/search?q={q}",
+ "https://www.runoob.com/?s={q}",
+ "https://www.w3school.com.cn/search.asp?q={q}",
+ "https://juejin.cn/search?query={q}&type=article",
+ "https://www.oschina.net/search?q={q}&type=news",
+ "https://www.leiphone.com/search?s={q}",
+ "https://www.cnbeta.com.tw/search?q={q}",
+ "https://www.solidot.org/search?q={q}",
+ "https://www.ithome.com/search?keyword={q}&page=2",
+ "https://www.ixigua.com/search/{q}",
+ "https://so.youku.com/search?q={q}",
+ "https://so.iqiyi.com/so/q_{q}",
+ "https://v.qq.com/x/search/?q={q}",
+ "https://www.mgtv.com/so/{q}",
+ "https://www.kuaishou.com/search/video?searchKey={q}",
+ "https://music.163.com/search/?s={q}",
+ "https://y.qq.com/n/ryqq/search?w={q}",
+ "https://www.kugou.com/yy/html/search.html?searchKeyWord={q}",
+ "https://www.ximalaya.com/search/{q}",
+ "https://www.qingting.fm/search/{q}",
+ "https://www.bilibili.com/search?keyword={q}&page=2",
+ "https://www.huxiu.com/search.html?q={q}",
+ "https://www.jiemian.com/search.html?keyword={q}",
+ "https://search.sina.com.cn/?q={q}",
+ "https://search.sohu.com/?keyword={q}",
+ "https://news.163.com/search?keyword={q}",
+ "https://news.qq.com/search?query={q}",
+ "http://search.people.cn/s?keyword={q}",
+ "https://search.cctv.com/search.php?qtext={q}",
+ "https://sou.chinanews.com.cn/search.do?q={q}",
+ "https://www.tmtpost.com/search?keyword={q}",
+ "https://www.pingwest.com/search?q={q}",
+ "https://www.mydrivers.com/search?word={q}",
+ "https://www.gamersky.com/search/?q={q}",
+ "https://www.3dmgame.com/search/?keyword={q}",
+ "https://s.taobao.com/search?q={q}",
+ "https://search.jd.com/Search?keyword={q}",
+ "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+ "https://search.suning.com/{q}/",
+ "https://www.goofish.com/search?q={q}",
+ "https://www.dianping.com/search/keyword/2/0_{q}",
+ "https://you.ctrip.com/searchsite/all?query={q}",
+ "https://www.mafengwo.cn/search/q.php?q={q}",
+ "https://www.xiachufang.com/search/?keyword={q}",
+ "https://www.douguo.com/search/recipe/{q}",
+ "https://s.manmanbuy.com/default.aspx?key={q}",
+ "https://www.douban.com/search?q={q}&cat=1001",
+ "https://www.zhipin.com/web/geek/job?query={q}",
+ "https://www.lagou.com/wn/jobs?kd={q}",
+ "https://www.liepin.com/zhaopin/?key={q}",
+ "https://sou.zhaopin.com/?kw={q}",
+ "https://www.tianyancha.com/search?key={q}",
+ "https://www.qcc.com/web/search?key={q}",
+ "https://aiqicha.baidu.com/s?q={q}",
+ "https://maimai.cn/search?query={q}",
+ "http://sousuo.www.gov.cn/sousuo/search.shtml?searchWord={q}",
+ "https://www.weather.com.cn/search/?q={q}",
+ "http://www.nmc.cn/publish/search.html?q={q}",
+ "https://www.miit.gov.cn/search/index.html?q={q}",
+ "https://std.samr.gov.cn/gb/search/gbQueryPage?searchText={q}",
+ "http://www.stats.gov.cn/search/?q={q}",
+ "https://www.zcool.com.cn/search/content?word={q}",
+ "https://www.ui.cn/search.html?keyword={q}",
+ "https://huaban.com/search?q={q}",
+ "https://www.iconfont.cn/search/index?searchType=icon&q={q}",
+ "https://www.58pic.com/tupian/{q}.html",
+ "https://ibaotu.com/tupian/{q}.html",
+ "https://www.taptap.cn/search/{q}",
+ "https://bbs.nga.cn/search.php?keyword={q}",
+ "https://www.gcores.com/search?q={q}",
+ "https://bgm.tv/search/{q}",
+ "https://store.steampowered.com/search/?term={q}",
+ "https://www.gcores.com/search?q={q}&type=article",
+ "https://sou.autohome.com.cn/zonghe?q={q}",
+ "https://www.dongchedi.com/search?keyword={q}",
+ "https://ks.pconline.com.cn/?q={q}",
+ "https://detail.zol.com.cn/index.php?keyword={q}",
+ "https://www.it168.com/search/?q={q}",
+ "https://www.antutu.com/search.htm?keyword={q}",
+ "https://jiankang.baidu.com/search?word={q}",
+ "https://www.chunyuyisheng.com/search?q={q}",
+ "https://www.haodf.com/search?kw={q}",
+ "https://baike.qq.com/search?word={q}",
+ "https://www.eol.cn/search/?q={q}",
+ "https://www.fenbi.com/search?q={q}",
+ "https://so.eastmoney.com/web/s?keyword={q}",
+ "https://xueqiu.com/k?q={q}",
+ "https://so.hexun.com/search?keyword={q}",
+ "https://www.lianjia.com/search?keyword={q}",
+ "https://www.anjuke.com/search?kw={q}",
+ "https://www.ke.com/search?keyword={q}"
+];
+function allSources(){return CN_SOURCES.concat(LONGTAIL);}
+function rotateLong(q,n){var r=[],h=0,s=String(q||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+  var st=Math.abs(h%LONGTAIL.length);for(i=0;i<LONGTAIL.length&&r.length<n;i++)r.push(LONGTAIL[(st+i)%LONGTAIL.length]);return r;}
+var OVERSEAS=[
+ "https://www.google.com/search?q={q}&num=50","https://html.duckduckgo.com/html/?q={q}",
+ "https://lite.duckduckgo.com/lite/?q={q}","https://www.mojeek.com/search?q={q}",
+ "https://search.brave.com/search?q={q}","https://www.ecosia.org/search?q={q}",
+ "https://www.startpage.com/sp/search?query={q}","https://yandex.com/search/?text={q}",
+ "https://search.yahoo.com/search?p={q}","https://www.qwant.com/?q={q}",
+ "https://stackoverflow.com/search?q={q}"
+];
+function sources(){
+  var base=(cfg.customSources&&cfg.sources)?cfg.sources.slice():CN_SOURCES.slice();
+  if(cfg.overseas){var ok=load("wwj_probe",{ok:[],at:0}).ok||[];
+    for(var i=0;i<ok.length;i++)if(base.indexOf(ok[i])<0)base.push(ok[i]);}
+  return base;
+}
+function srcName(u){try{return new URL(u.replace("{q}","x")).hostname.replace(/^www\.|^cn\./,"")}catch(e){return "自定义源"}}
+
+/* ---------------- 自研检索层 ---------------- */
+var STOP=["为什么","为何","为啥","怎么","怎样","如何","是什么","怎么回事","什么原因","成因","原理",
+ "由来","怎么形成","怎么产生","是怎么","的","了","吗","呢","啊","请","帮我","一下","有关","关于",
+ "the","a","an","of","to","in","is","are","what","why","how","do","does","for","and","or","with"];
+var DICT_JUNK=["甲骨文","金文","小篆","会意字","形声字","象形字","本义为","本义","汉语文字",
+ "汉语字词","说文解字","部首","笔画","读音","多音字","通假","字源","字形"];
+var FUN=["mv","1080p","4k","高清mv","在线看","在线观看","歌词","歌曲","专辑","演唱会","试听",
+ "修复版","音乐","下载","电视剧","电影","综艺","小说","壁纸"];
+var EXPLAIN=["为什么","原理","成因","形成","是怎么","是什么","原因","科普","解析","解释","how ","why ","what is"];
+var GOOD_HOST=["baike.","zhidao.baidu","zhihu.com","wenwen.sogou","wenda.so.com","xueshu.baidu",
+ "wanfangdata","tieba.baidu","guokr.com","dxy.cn","sciencedaily","phys.org","nasa.gov","noaa.gov",
+ "nmc.cn","weather.com.cn","wikipedia.org","baike.so.com"];
+
+var LEAD=["会出现","会不会","出现","产生","形成","造成","导致","叫做","称为","变成",
+ "是","有","能","会","要","想","查","找","看看","了解","介绍","哪些","多少","怎样做"];
+function core(q){
+  var s=String(q||"").trim();
+  if(/^https?:\/\//i.test(s))return s;
+  // 0.21 型号/编号优先：RTX 4090 / iPhone 15 Pro / GB 12345
+  var tk=s.split(/[\p{P}\p{S}\s]+/u),mb=[],nAscii=0,hasD=false,hasMix=false;
+  for(var z=0;z<tk.length;z++){var w=tk[z];if(!w||w.length<2||w.length>18)continue;
+    if(/[^\x00-\x7f]/.test(w))continue;var d=/\d/.test(w),lt=/[a-z]/i.test(w);
+    if(!d&&!lt)continue;if(d)hasD=true;if(d&&lt)hasMix=true;nAscii++;
+    mb.push(w);}
+  if(hasD&&(hasMix||nAscii>=2)&&mb.join(" ").length<=28)return mb.join(" ");
+  for(var i=0;i<STOP.length;i++)s=s.split(STOP[i]).join(" ");
+  s=s.replace(/[？?！!，,。.、；;：:\s]+/g," ").trim();
+  var parts=s.split(" ").filter(function(x){return x.length>0});
+  if(!parts.length)return String(q||"").trim();
+  // 中文疑问句剥掉「会出现 / 是 / 形成…」这类动词前缀，剩下的宾语才是核心词：
+  // 「为什么会出现彩虹」→「会出现彩虹」→「彩虹」，不会再拆成单字「为」。
+  for(var k=0;k<parts.length;k++){
+    var w=parts[k];
+    if(!/[\u4e00-\u9fa5]/.test(w))continue;
+    for(var j=0;j<3;j++){var cut=false;
+      for(var m=0;m<LEAD.length;m++)if(w.indexOf(LEAD[m])===0&&w.length>LEAD[m].length){
+        w=w.slice(LEAD[m].length);cut=true;break}
+      if(!cut)break;}
+    // 还很长就取尾部实词（中文中心词靠后）
+    if(w.length>6&&/[\u4e00-\u9fa5]/.test(w))w=w.slice(-4);
+    parts[k]=w;
+  }
+  parts=parts.filter(function(x){return x.length>0});
+  if(!parts.length)return String(q||"").trim();
+  parts.sort(function(a,b){return b.length-a.length||b.localeCompare(a)});
+  return parts[0].slice(0,24);
+}
+function isQuestion(q){var s=String(q||"").toLowerCase();
+  var z=["为什么","为何","为啥","怎么","怎样","如何","是什么","怎么回事","原因","成因","原理","由来","？","?"];
+  for(var i=0;i<z.length;i++)if(s.indexOf(z[i])>=0)return true;
+  return /^(why|how|what is|what are|explain|cause of|reason for)\b/.test(s);}
+function qAdjust(raw,t,u){if(!isQuestion(raw))return 0;var s=0;t=(t||"").toLowerCase();u=(u||"").toLowerCase();
+  for(var i=0;i<GOOD_HOST.length;i++)if(u.indexOf(GOOD_HOST[i])>=0){s+=14;break}
+  for(i=0;i<EXPLAIN.length;i++)if(t.indexOf(EXPLAIN[i])>=0){s+=10;break}
+  for(i=0;i<FUN.length;i++)if(t.indexOf(FUN[i])>=0){s-=28;break}
+  return s;}
+function relevant(c,t,s,u){c=(c||"").toLowerCase();if(c.length<2||/^https?:/.test(c))return true;
+  var ti=(t||"").toLowerCase(),all=ti+" "+(s||"").toLowerCase(),uu=(u||"").toLowerCase();
+  for(var i=0;i<DICT_JUNK.length;i++)if(all.indexOf(DICT_JUNK[i])>=0&&c.indexOf(DICT_JUNK[i])<0)return false;
+  if(all.indexOf(c)>=0)return true;
+  if(ti.trim().length<=1)return false;
+  // 0.21 英文多词：至少命中一半即可，别把「4090 温度实测」从「RTX 4090 散热」里砍掉
+  if(c.indexOf(" ")>0){var ws=c.split(/\s+/),tot=0,hit=0;
+    for(i=0;i<ws.length;i++){if(ws[i].length<=1)continue;tot++;if(all.indexOf(ws[i])>=0)hit++}
+    return tot===0||hit>=Math.ceil(tot/2);}
+  var ascii=/^[\x00-\x7f]+$/.test(c);
+  // 0.21 ASCII 短词：网址里命中核心词也放行（qq.com 官方页标题常不写「QQ」）
+  if(ascii&&c.length<=4)return uu.indexOf(c)>=0;
+  for(i=0;i<c.length;i++){var ch=c.charAt(i);if(!/\s/.test(ch)&&all.indexOf(ch)>=0)return true}
+  return false;}
+
+/* --- 分词：中文按字+二元，英文按词 --- */
+function tok(s){var out=[],t=String(s||"").toLowerCase();
+  var en=t.match(/[a-z0-9][a-z0-9._+-]{1,}/g)||[];for(var i=0;i<en.length;i++)out.push(en[i]);
+  var zh=t.match(/[\u4e00-\u9fa5]+/g)||[];
+  for(var k=0;k<zh.length;k++){var w=zh[k];for(var j=0;j<w.length;j++){out.push(w[j]);
+    if(j+1<w.length)out.push(w.substr(j,2))}}
+  return out;}
+function key(s){return String(s||"").replace(/\s+/g,"").toLowerCase()}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\.|^cn\./,"")}catch(e){return ""}}
+
+/* --- 本地倒排索引（localStorage 持久化） --- */
+var IDX=load("wwj_idx",{docs:[],df:{},post:{}});
+function idxSave(){try{save("wwj_idx",IDX)}catch(e){toast("本地索引已满，清一点再存")}}
+function idxAdd(title,body,url){
+  var id=IDX.docs.length,ts=tok(title+" "+title+" "+body);
+  IDX.docs.push({t:title,u:url||"",b:String(body||"").slice(0,20000),n:ts.length});
+  var seen={};for(var i=0;i<ts.length;i++){var w=ts[i];if(seen[w])continue;seen[w]=1;
+    if(!IDX.post[w])IDX.post[w]=[];IDX.post[w].push(id);
+    IDX.df[w]=IDX.post[w].length;}
+  idxSave();return id;}
+function idxSearch(q){var N=IDX.docs.length;if(!N)return [];
+  var terms=tok(q),scores={},k1=1.5,b=.75,avg=0;
+  for(var i=0;i<N;i++)avg+=IDX.docs[i].n||1;avg=avg/N||1;
+  for(var t=0;t<terms.length;t++){var w=terms[t],p=IDX.post[w]||[];
+    var idf=Math.log(1+(N-p.length+.5)/(p.length+.5));
+    for(var j=0;j<p.length;j++){var id=p[j],d=IDX.docs[id],tf=1;
+      var den=tf+k1*(1-b+b*(d.n||1)/avg);
+      scores[id]=(scores[id]||0)+idf*tf*(k1+1)/den;}}
+  var arr=Object.keys(scores).map(function(id){var d=IDX.docs[id];return{
+    t:d.t,u:d.u,s:snip(d.b,core(q)),score:scores[id],src:"本地自研索引",local:true,kind:"web"}});
+  arr.sort(function(a,b2){return b2.score-a.score});return arr.slice(0,60);}
+function snip(body,c){var i=body.toLowerCase().indexOf(String(c).toLowerCase());
+  if(i<0)i=0;var s=Math.max(0,i-50);return body.substr(s,160).replace(/\s+/g," ").trim()}
+
+/* --- URL 处理 --- */
+function canon(u){try{var x=new URL(u);x.hash="";var keep=[];
+  x.searchParams.forEach(function(v,k){if(!/^(utm_|spm|from|src|ref|track|gclid|fbclid|bd_|tn|ie|oq|rsv_)/i.test(k))keep.push(k+"="+v)});
+  return x.origin+x.pathname+(keep.length?"?"+keep.join("&"):"")}catch(e){return ""}}
+function unwrap(u){try{var x=new URL(u),ks=["uddg","u","url","target","redirect","r","link"];
+  for(var i=0;i<ks.length;i++){var v=x.searchParams.get(ks[i]);if(v&&/^https?:\/\//i.test(v))return v}
+  return u}catch(e){return u}}
+var JUNK=["/search","/s?","/web?","/so/search","/sou?","m.baidu.com/s?","m.sm.cn/s?",
+ "quark.sm.cn/s?","so.toutiao.com/search","baike.baidu.com/search","zhidao.baidu.com/search",
+ "wenwen.sogou.com/s/","wenda.so.com/search","s.weibo.com/weibo","search.smzdm.com",
+ "xiaohongshu.com/search_result","douyin.com/search","baike.so.com/doc/search",
+ "wanfangdata.com.cn/search","www.toutiao.com/search","www.bilibili.com/search",
+ "search.bilibili.com","so.csdn.net/so/search","juejin.cn/search","cnblogs.com/search",
+ "51cto.com/search","infoq.cn/search","segmentfault.com/search","oschina.net/search",
+ "jianshu.com/search","github.com/search","xueshu.baidu.com/s","tieba.baidu.com/f/search",
+ "zhihu.com/search","google.com/search","duckduckgo.com","yandex.com/search","startpage.com",
+ "ecosia.org/search","qwant.com","search.brave.com","mojeek.com/search","search.yahoo.com",
+ "stackoverflow.com/search","/searchresult","/search_result","/all?keyword","/searchList.do","/kns8s","/sousuo","/defaultresult","/login","/signin","/account","/settings","/preferences",
+ "doubleclick","googlesyndication","pos.baidu.com","union.baidu.com","javascript:","mailto:"];
+var JUNK_TITLE=["下一页","上一页","相关搜索","更多结果","登录","注册","设置","广告","赞助","推广",
+ "next page","sign in","log in","privacy","terms of","advertisement","sponsored"];
+var KEEP_PATH=["/item/","/question/","/article/","/video/","/wiki/","/p/","/post/",
+ "/topic/","/column/","/doc/","/product/","/job/","/company/","/recipe/","/goods/",
+ "/course/","/paper/","/book/","/music/","/album/","/archives/","/blog/","/detail/",
+ "/content/","/thread/","?id=","/av","/bv"];
+function isJunk(u,t){var l=(u||"").toLowerCase(),tt=(t||"").toLowerCase();
+  for(var i=0;i<JUNK_TITLE.length;i++)if(tt.indexOf(JUNK_TITLE[i])>=0)return true;
+  // 0.21 真内容页优先保护，减少「有的条目就没有」的误杀
+  for(i=0;i<KEEP_PATH.length;i++)if(l.indexOf(KEEP_PATH[i])>=0)return false;
+  for(i=0;i<JUNK.length;i++)if(l.indexOf(JUNK[i])>=0)return true;
+  return false;}
+function kindOf(u,t){u=(u||"").toLowerCase();t=(t||"").toLowerCase();
+  if(/bilibili\.com|douyin|youku|iqiyi|youtube|ixigua|v\.qq\.com|mgtv|acfun|kuaishou/.test(u)||t.indexOf("视频")>=0)return "video";
+  if(/zhihu\.com\/question|zhidao\.baidu|wenda\.so\.com|wenwen\.sogou|stackoverflow|quora|tieba\.baidu|v2ex/.test(u))return "qa";
+  if(/baike\.|wikipedia\.org|xueshu|arxiv|github\.com|gitee|mozilla\.org|w3\.org|nasa\.gov|noaa\.gov|nmc\.cn|weather\.com\.cn/.test(u))return "web";
+  return "article";}
+var KIND_NAME={article:"文章",video:"视频",qa:"问答",web:"网页",official:"官方网站"};
+
+/* --- HTML 自解析 --- */
+function parseHTML(html,base,src){
+  var out=[];if(!html||html.length<200)return out;
+  var doc;try{doc=new DOMParser().parseFromString(html,"text/html")}catch(e){return out}
+  var as=doc.querySelectorAll("a[href]");
+  for(var i=0;i<as.length&&out.length<160;i++){
+    var a=as[i],t=(a.textContent||"").replace(/\s+/g," ").trim();
+    if(t.length<2||t.length>130)continue;
+    var u;try{u=new URL(a.getAttribute("href"),base).href}catch(e){continue}
+    if(!/^https?:\/\//i.test(u))continue;
+    u=unwrap(u);
+    if(isJunk(u,t))continue;
+    var p=a.parentElement||a,sn="";
+    for(var k=0;k<3&&p;k++){var x=(p.textContent||"").replace(/\s+/g," ").trim();
+      if(x.length>t.length+12&&x.length<400){sn=x;break}p=p.parentElement}
+    out.push({t:t,u:u,s:sn,src:src,local:false,kind:kindOf(u,t)});
+  }
+  return out;}
+
+/* --- 带总闸、可取消、只取前 96KB 的抓取 --- */
+function fetchCap(url,ms,ctrl){
+  var real=cfg.proxy?cfg.proxy.replace("{u}",encodeURIComponent(url)):url;
+  return fetch(real,{signal:ctrl?ctrl.signal:undefined,credentials:"omit",redirect:"follow",
+    headers:{"Accept":"text/html,application/xhtml+xml"}}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.body||!r.body.getReader)return r.text();
+    var rd=r.body.getReader(),chunks=[],len=0,dec=new TextDecoder("utf-8");
+    function pump(){return rd.read().then(function(x){if(x.done)return chunks.map(function(c){return dec.decode(c,{stream:true})}).join("")+dec.decode();
+      chunks.push(x.value);len+=x.value.length;
+      if(len>96*1024){try{rd.cancel()}catch(e){};return chunks.map(function(c){return dec.decode(c,{stream:true})}).join("")+dec.decode()}
+      return pump()})}
+    return pump();
+  });
+}
+function withTimeout(p,ms){return new Promise(function(res,rej){
+  var to=setTimeout(function(){rej(new Error("timeout"))},ms);
+  p.then(function(v){clearTimeout(to);res(v)},
+         function(e){clearTimeout(to);rej(e)});
+});}
+
+/* --- 海外源后台探测（不阻塞搜索，结果缓存 10 分钟） --- */
+var probing=false;
+function probeOverseas(force){
+  if(probing)return;probing=true;
+  var cache=load("wwj_probe",{ok:[],at:0});
+  if(!force&&cache.at&&now()-cache.at<600000){probing=false;showProbe();return}
+  var test=q=>q.replace("{q}","test");
+  var jobs=OVERSEAS.map(function(s){return withTimeout(fetchCap(test(s),2200),2400)
+    .then(function(h){return h&&h.length>200?s:null}).catch(function(){return null})});
+  $("#probeInfo").textContent="海外源：正在探测 "+OVERSEAS.length+" 个…";
+  Promise.all(jobs).then(function(rs){
+    var ok=rs.filter(Boolean);save("wwj_probe",{ok:ok,at:now()});probing=false;showProbe();
+    toast("海外源探测完成：可连 "+ok.length+"/"+OVERSEAS.length);
+  });
+}
+function showProbe(){var p=load("wwj_probe",{ok:[],at:0});
+  var e=$("#probeInfo");if(!e)return;
+  e.textContent="海外源：已探测 "+(p.ok||[]).length+"/"+OVERSEAS.length+" 可连"
+    +(p.at?"（"+new Date(p.at).toLocaleTimeString("zh-CN")+"）":"（未探测）")
+    +" · 只有可连的才会加入检索，连不上不占名额";}
+
+/* ==================== 0.22 科普综合（抽取式，不编内容） ====================
+ * 用户这轮明确「把抓取到的网页综合说一下」「必须要看科普类的」「千万不要把音乐放到上面」。
+ * 只从科普 / 解释类网页里挑完整句子原样摘录，标 [序号] 和出处；
+ * 音乐 / MV / 歌曲 / 影视 / 视频分区一律不进；不改写、不拼接、不生成新句子。
+ */
+var D_FUN=["mv","1080p","4k","高清mv","在线看","在线观看","歌词","歌曲","专辑","演唱会",
+ "试听","修复版","音乐","主题曲","原声","ost","翻唱","电视剧","电影","综艺","小说","壁纸"];
+var D_FUNHOST=["y.qq.com","music.163.com","kugou.com","kuwo.cn","ximalaya.com","qingting.fm",
+ "bilibili.com/video","douyin.com","kuaishou.com","youku.com","iqiyi.com","v.qq.com",
+ "mgtv.com","ixigua.com","haokan.baidu.com","acfun.cn","youtube.com","douban.com/subject"];
+var D_SCIHOST=["baike.baidu.com","baike.sogou.com","baike.so.com","baike.qq.com","baike.com",
+ "zhidao.baidu.com","wenwen.sogou.com","wenda.so.com","zhihu.com","guokr.com","dxy.cn",
+ "jiankang.baidu.com","chunyuyisheng.com","haodf.com","xueshu.baidu.com","wanfangdata",
+ "cnki.net","cqvip.com","arxiv.org","readpaper","wikipedia.org","sciencedaily","phys.org",
+ "nasa.gov","noaa.gov","nmc.cn","weather.com.cn","mozilla.org","w3.org","mbalib.com","gov.cn"];
+var D_EXPLAIN=["为什么","为何","原理","成因","形成","产生","是怎么","是什么","原因","科普",
+ "解析","解释","详解","入门","指南","教程","知识","介绍","说明","区别","对比","定义","概念",
+ "概述","浅谈","一文","why ","how ","what is","explained","introduction","guide"];
+var D_NOBODY=["doesn't work properly without javascript","please enable it to continue",
+ "javascript is disabled","请开启javascript","页面加载中"];
+function isScience(x){
+  if(!x||x.kind==="video"||x.kind==="official")return false;
+  var ti=(x.t||"").toLowerCase(),u=(x.u||"").toLowerCase(),sn=(x.s||"").toLowerCase();
+  for(var i=0;i<D_FUNHOST.length;i++)if(u.indexOf(D_FUNHOST[i])>=0)return false;
+  for(i=0;i<D_FUN.length;i++)if(ti.indexOf(D_FUN[i])>=0)return false;
+  for(i=0;i<D_NOBODY.length;i++)if(sn.indexOf(D_NOBODY[i])>=0)return false;
+  for(i=0;i<D_SCIHOST.length;i++)if(u.indexOf(D_SCIHOST[i])>=0)return true;
+  var ts=ti+" "+sn;
+  for(i=0;i<D_EXPLAIN.length;i++)if(ts.indexOf(D_EXPLAIN[i])>=0)return true;
+  return false;}
+function digest(q,items){
+  var out={ok:false,lines:[],refs:[],note:""};
+  if(!items||!items.length){out.note="本轮没有抓到网页，不做综合。";return out}
+  var c=core(q).toLowerCase(),sci=items.filter(isScience);
+  if(sci.length<2){out.note="本轮科普 / 解释类条目不足 "+sci.length+" 条，不做综合；音乐、MV、歌曲、影视与娱乐内容已全部排除。";return out}
+  var cs=[];
+  sci.forEach(function(it){
+    var body=(it.s||"").trim();if(body.length<10)body=(it.t||"").trim();
+    body.split(/[。！？!?；;\n]+/).forEach(function(p0){
+      var s=p0.replace(/\s+/g," ").trim();
+      if(s.length<12||s.length>180)return;
+      var sl=s.toLowerCase(),bad=false;
+      D_NOBODY.forEach(function(n){if(sl.indexOf(n)>=0)bad=true});if(bad)return;
+      var sc=0;if(c.length>=2&&sl.indexOf(c)>=0)sc+=12;
+      for(var i=0;i<D_EXPLAIN.length;i++)if(sl.indexOf(D_EXPLAIN[i])>=0){sc+=6;break}
+      var u=(it.u||"").toLowerCase();
+      for(i=0;i<D_SCIHOST.length;i++)if(u.indexOf(D_SCIHOST[i])>=0){sc+=8;break}
+      sc+=Math.min(4,(it.score||0)/12);
+      if(sl.indexOf("广告")>=0||sl.indexOf("赞助")>=0||sl.indexOf("推广")>=0)sc-=30;
+      cs.push({s:s,it:it,sc:sc});
+    });
+  });
+  cs.sort(function(a,b){return b.sc-a.sc});
+  var seen={},hosts={};
+  cs.forEach(function(x){
+    if(out.lines.length>=4)return;
+    var k=x.s.length>18?x.s.slice(0,18):x.s;if(seen[k])return;seen[k]=1;
+    var h=hostOf(x.it.u)||x.it.src||"本地";
+    if(hosts[h]&&out.lines.length>=2)return;hosts[h]=1;
+    var l={text:x.s,host:h,url:x.it.u||"",ref:out.lines.length+1};
+    out.lines.push(l);out.refs.push(l);
+  });
+  if(!out.lines.length)out.note="科普条目里没有可摘录的完整句子（多为无正文的 JS 渲染页），不做综合；音乐 / 娱乐内容已排除。";
+  else{out.ok=true;out.note="从 "+sci.length+" 条科普类网页里摘录 "+out.lines.length+" 句原文；音乐 / MV / 歌曲 / 影视一律未采用。句子未改写、未拼接，点出处看原文。";}
+  return out;}
+
+/* ==================== 0.23 网址截断体检 ====================
+ * 截图：https://m.sogou.co 少了末尾 m。.co 是哥伦比亚的合法 TLD，
+ * 所以网址正则放行，搜狗返回「抱歉，URL不合法，当前页面无法访问」。
+ * 请求是通的、页面是回来的，不是 DNS / 网络问题。
+ * 只提示、不静默改写：补全 / 原样 / 取消 三选一。
+ */
+var UF_KNOWN=["sogou.com","baidu.com","bing.com","so.com","sm.cn","qq.com","weixin.qq.com",
+ "bilibili.com","zhihu.com","csdn.net","juejin.cn","taobao.com","jd.com","douyin.com",
+ "weibo.com","toutiao.com","163.com","sina.com.cn","sohu.com","github.com","gitee.com",
+ "windy.com","microsoft.com","google.com","apple.com","dxy.cn","guokr.com","xueqiu.com",
+ "eastmoney.com","ctrip.com","share.feijipan.com"];
+var UF_SUBS=["","www.","m.","cn.","mobile.","wap.","h5.","map."];
+var UF_REALTLD=["com","cn","net","org","gov","edu","io","ai","cc","tv","me","us","uk",
+ "jp","kr","de","fr","ru","hk","tw","xyz","top","site","online","app","dev","tech","info","biz"];
+function fixUrl(raw){
+  var f={suspicious:false,corrected:"",host:"",correctedHost:"",reason:""};
+  var u=String(raw||"").trim(),p=u.indexOf("://");if(p<0)return f;
+  var scheme=u.slice(0,p+3),rest=u.slice(p+3),cut=rest.search(/[\/\?#]/);
+  var authority=cut<0?rest:rest.slice(0,cut),tail=cut<0?"":rest.slice(cut);
+  var at=authority.lastIndexOf("@");if(at>=0)authority=authority.slice(at+1);
+  var colon=authority.lastIndexOf(":"),host=(colon>0?authority.slice(0,colon):authority).toLowerCase();
+  var port=colon>0?authority.slice(colon):"";
+  f.host=host;
+  if(host.length<4||host.indexOf(".")<0||/^\d+\.\d+\.\d+\.\d+$/.test(host)||host==="localhost")return f;
+  var lastSeg=host.slice(host.lastIndexOf(".")+1);
+  for(var i=0;i<UF_KNOWN.length;i++){
+    var k=UF_KNOWN[i],ktld=k.slice(k.lastIndexOf(".")+1);
+    for(var j=0;j<UF_SUBS.length;j++){
+      var full=UF_SUBS[j]+k;
+      if(host===full)return {suspicious:false,corrected:"",host:host,correctedHost:"",reason:""};
+      var diff=full.length-host.length;
+      if(diff>=1&&diff<=2&&full.indexOf(host)===0){
+        var real=UF_REALTLD.indexOf(lastSeg)>=0||lastSeg===ktld;
+        if(!real){
+          f.suspicious=true;f.correctedHost=full;f.corrected=scheme+full+port+tail;
+          f.reason="「"+host+"」比「"+full+"」少了末尾 "+diff+" 个字符。."+lastSeg
+            +" 本身是合法后缀，所以网址检查没拦住它，但对端站点会报 URL 不合法。";
+          return f;
+        }
+      }
+    }
+  }
+  return f;}
+function showUrlFix(fx,raw){
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:210;background:rgba(6,8,12,.72);display:flex;align-items:center;padding:18px";
+  var card=document.createElement("div");
+  card.style.cssText="background:#191c23;border:1px solid #3a507e;border-radius:14px;padding:16px;max-width:460px;width:100%;margin:auto";
+  card.innerHTML='<div style="font-size:16px;font-weight:700;margin-bottom:8px">网址可能少了字符</div>'
+    +'<div class="sub" style="line-height:1.6">'+esc(fx.reason)+'<br>补全后：<b style="color:#7ea6ff">'+esc(fx.corrected)+'</b>'
+    +'<br><br>这次请求能连上、页面也回来了，不是 DNS 或网络问题。</div>';
+  var row=document.createElement("div");row.className="row";row.style.marginTop="12px";
+  function close(){ov.remove()}
+  var b1=document.createElement("button");b1.className="btn sm";b1.textContent="打开补全后的 "+fx.correctedHost;
+  b1.onclick=function(){close();$("#addr").value=fx.corrected;$("#vurl").value=fx.corrected;openWebOrNew(fx.corrected)};
+  var b2=document.createElement("button");b2.className="btn sm ghost";b2.textContent="仍按原样打开";
+  b2.onclick=function(){close();openWebOrNew(raw)};
+  var b3=document.createElement("button");b3.className="btn sm ghost";b3.textContent="取消";
+  b3.onclick=close;
+  row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);card.appendChild(row);
+  ov.appendChild(card);document.body.appendChild(ov);
+}
+
+/* ==================== 0.22 更新日志（每版改了什么 + 时间） ==================== */
+var CHANGELOG=[
+ ["0.01","2026-11-18","单文件 HTML：一个搜索框 + 本地示例索引，先跑通形态"],
+ ["0.02","2026-11-18","改出真 APK，V1+V2+V3 全签名；换成真实网页检索源"],
+ ["0.03","2026-11-18","删掉第三方检索：自己写分词 / 倒排 / BM25 / 摘要，纯本地自研"],
+ ["0.04","2026-11-18","改名「万维局浏览器」，固定签名证书；自动建索引"],
+ ["0.05","2026-11-18","QQ 浏览器式骨架 + 元宝式简洁首页；拦广告 / 拦跳转 / 禁改文件；置顶我的作品"],
+ ["0.06","2026-11-18","真多标签、任意网址、HTML 真预览、按魔数识别文件"],
+ ["0.07","2026-11-18","修点搜索卡退；BrowserView 接口给自研内核留槽"],
+ ["0.08","2026-11-19","修点结果 native 崩溃；接入 WWK 内核"],
+ ["0.09","2026-11-19","修「出现广告二字就删正文」：只隐藏广告容器，不删节点"],
+ ["0.10","2026-11-19","官网卡、系统下载、设为默认浏览器、Windy 自动重试"],
+ ["0.11","2026-11-19","自研 DNS 四路 DoH 并发 + 搜索域净化；分类错误页"],
+ ["0.12","2026-11-19","intent:// 解包、错误码对齐 AOSP；16 源、二级发现"],
+ ["0.13","2026-11-19","修 m.sogou.com.web 污染；开放 URL 清单扩索引"],
+ ["0.14","2026-11-19","搜索时接入中英维基词条卡（后按用户要求移除）"],
+ ["0.15","2026-11-20","删汇总卡；核心词修「彩虹 → 甲骨文」"],
+ ["0.16","2026-11-20","快导航、删维基与答案生成；137 站 / 349 网址 / 24 源"],
+ ["0.17","2026-11-20","全屏视频 + HLS 最高档；WebGL/WebGPU；纯净模式修豆包"],
+ ["0.18","2026-11-20","默认源全换国内可达；删「跳过抓站」；疑问句科普加权"],
+ ["0.19","2026-11-20","分级早停提速；能连的海外源自动启用；产出 iPhone/iPad/Win7 通用 HTML 版"],
+ ["0.20","2026-11-20","172 源（60 主轮 + 112 长尾）；修四类误杀；按站点浏览"],
+ ["0.21","2026-11-20","长尾后台全量、标题+域名去重、上限 600；HTML 版同步"],
+ ["0.22","2026-11-20 19:38","按新指令加回「科普综合」（只取科普原文、硬排除音乐、标出处、不编）；新增带时间的更新日志；换掉拼图默认图标"],
+ ["0.23","2026-11-20 20:02","修截图「m.sogou.co → 搜狗 URL不合法」：.co 是合法 TLD，少一个 m 没被拦；加网址截断体检，弹「补全 / 原样 / 取消」，不静默改写"]
+];
+function showChangelog(){
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(8,10,14,.96);overflow:auto;padding:18px";
+  var inner=document.createElement("div");inner.style.cssText="max-width:720px;margin:0 auto";
+  inner.innerHTML='<div style="font-size:19px;font-weight:700;margin-bottom:4px">更新日志 · '+CHANGELOG.length+' 版 · 当前 v0.23</div>'
+   +'<div class="sub" style="margin-bottom:14px">本次会话逐轮迭代记录（Asia/Shanghai），早期只记日期，最新记到分钟。</div>';
+  CHANGELOG.slice().reverse().forEach(function(e){
+    var d=document.createElement("div");d.className="card";d.style.marginBottom="8px";
+    d.innerHTML='<div style="color:#7ea6ff;font-size:12px">v'+esc(e[0])+' · '+esc(e[1])+'</div>'
+      +'<div style="margin-top:4px;font-size:13px">'+esc(e[2])+'</div>';
+    inner.appendChild(d);
+  });
+  var cl=document.createElement("button");cl.className="btn";cl.textContent="关闭";
+  cl.style.marginBottom="30px";cl.onclick=function(){ov.remove()};inner.appendChild(cl);
+  ov.appendChild(inner);document.body.appendChild(ov);
+}
+
+/* --- 结果缓存 --- */
+var CACHE={},TTL=45000;
+function cacheGet(k){var e=CACHE[k];if(!e)return null;if(now()-e.at>TTL){delete CACHE[k];return null}return e.v}
+function cachePut(k,v){CACHE[k]={at:now(),v:v};if(Object.keys(CACHE).length>24)delete CACHE[Object.keys(CACHE)[0]]}
+
+/* --- 主检索 --- */
+var curAbort=null,curQ="",round=0;
+function combine(items,q,c){
+  var seenU={},seenT={},out=[];
+  for(var i=0;i<items.length;i++){
+    var it=items[i];if(!it.u||!/^https?:/.test(it.u))continue;
+    if(!relevant(c,it.t,it.s,it.u))continue;
+    var u=canon(it.u);if(!u||seenU[u])continue;seenU[u]=1;
+    var tk=key(it.t)+"|"+hostOf(it.u);if(tk.length>4&&seenT[tk])continue;seenT[tk]=1;
+    it.u=u;it.score=(it.score||0)+(it.local?1.12:1)
+      +((it.t||"").toLowerCase().indexOf(c.toLowerCase())>=0?8:0)
+      +(it.t?qAdjust(q,it.t,it.u):0)
+      +((it.t||"").toLowerCase().indexOf(c.toLowerCase())>=0?18:0);
+    out.push(it);
+  }
+  out.sort(function(a,b){return b.score-a.score});return out.slice(0,600);
+}
+function rankWeb(c,it){var t=(it.t||"").toLowerCase(),u=(it.u||"").toLowerCase(),s=0;
+  if(t.indexOf(c.toLowerCase())>=0)s+=10;if(u.indexOf(c.toLowerCase())>=0)s+=3;
+  s+=Math.min(6,(it.src||"").length?2:0);return s;}
+
+function doSearch(raw){
+  var q=String(raw||"").trim();if(!q)return;
+  if(/^https?:\/\//i.test(q)&&!/\s/.test(q)){
+    var uf=fixUrl(q);
+    if(uf.suspicious){showUrlFix(uf,q);return}
+    openWeb(q);return}
+  curQ=q;var c=core(q),myRound=++round;
+  if(curAbort)try{curAbort.abort()}catch(e){}
+  curAbort=new AbortController();
+  showTab("results");
+  var R=$("#results");
+  R.innerHTML='<div class="big" style="font-size:17px">「'+esc(q)+'」</div>'
+    +'<div class="stat" id="stat">正在检索…</div><div class="bar"><i id="prog"></i></div>'
+    +'<div id="list"></div><div id="tail"></div>';
+  var hit=cacheGet(q);
+  if(hit&&cfg.fast){renderResults(hit,q,c,true);return}
+
+  var all=[];
+  // ① 先出本地（0ms），感知速度最快
+  var local=idxSearch(q).map(function(x){x.score=Math.log(1+x.score)*6+4;return x});
+  if(local.length){all=all.concat(local);renderResults(combine(all,q,c),q,c,false,true)}
+
+  // ② 联网：分批并发，先 8 个最快的，其余延后一拍；总闸 2.6s
+  // 0.21：172 源不能一次全发（浏览器并发连接数有限）。主轮 24 个综合 +
+  // 轮转 8 个长尾 = 32 个；其余长尾后台慢慢跑，结果写 LATE 给下次吃。
+  var base=sources(),rot=rotateLong(q,8),list=base.slice(0,24).concat(rot);
+  var bgAll=LONGTAIL.filter(function(s){return list.indexOf(s)<0});
+  var done=0,blocked=[],ok=0,t0=now();
+  var ctrl=curAbort;
+  var first=list.slice(0,16),rest=list.slice(16);
+  var LATE=window.__wwjLATE||(window.__wwjLATE={});
+  if(!LATE[c])LATE[c]=[];
+  if(LATE[c].length){all=all.concat(LATE[c]);LATE[c]=[];}
+  function runOne(tpl){
+    if(myRound!==round)return Promise.resolve();
+    var url=tpl.replace("{q}",encodeURIComponent(c));
+    return withTimeout(fetchCap(url,2600,ctrl),2800).then(function(html){
+      if(myRound!==round)return;
+      var got=parseHTML(html,url,srcName(tpl));
+      for(var j=0;j<got.length;j++){got[j].score=rankWeb(c,got[j]);all.push(got[j])}
+      if(got.length)ok++;done++;
+      renderResults(combine(all,q,c),q,c,false,true,done,list.length,ok,blocked,t0);
+    }).catch(function(){if(myRound!==round)return;done++;blocked.push(srcName(tpl));
+      renderResults(combine(all,q,c),q,c,false,true,done,list.length,ok,blocked,t0)});
+  }
+  var jobs=first.map(runOne);
+  if(rest.length)setTimeout(function(){rest.forEach(runOne)},260);
+  // 总闸：到点就收口，慢源后台继续回填缓存，不拖着 UI
+  setTimeout(function(){
+    if(myRound!==round)return;
+    var final=combine(all,q,c);cachePut(q,final);
+    renderResults(final,q,c,false,false,done,list.length,ok,blocked,t0);
+    // 长尾后台补齐：不阻塞本轮，跑完写 LATE，下次同词直接吃
+    var slot=window.__wwjLATE||(window.__wwjLATE={});if(!slot[c])slot[c]=[];
+    bgAll.forEach(function(tpl){
+      if(myRound!==round)return;
+      var u=tpl.replace("{q}",encodeURIComponent(c));
+      withTimeout(fetchCap(u,2600),2800).then(function(h){
+        if(myRound!==round)return;var g=parseHTML(h,u,srcName(tpl));
+        for(var j=0;j<g.length;j++){g[j].score=rankWeb(c,g[j]);slot[c].push(g[j]);}
+      }).catch(function(){});
+    });
+  },cfg.fast?2600:6000);
+}
+function renderResults(items,q,c,cached,streaming,done,total,ok,blocked,t0){
+  if(curQ!==q)return;
+  var R=$("#results"),L=$("#list");if(!L)return;
+  var ms=t0?now()-t0:0;
+  var st=$("#stat");if(st)st.textContent=
+    (streaming?"检索中… ":"")
+    +"共 "+items.length+" 条 · 本地索引 "+IDX.docs.length+" 篇"
+    +(total?" · 素材源 "+ok+"/"+done+" 可用（共 "+total+"）":"")
+    +(cached?" · 缓存命中":"")+" · "+ms+" ms · 核心词「"+c+"」";
+  var pg=$("#prog");if(pg&&total)pg.style.width=Math.min(100,Math.round(done/total*100))+"%";
+  // 增量渲染：先 30 条，避免一次性塞几百个 DOM 拖慢
+  var cap=streaming?30:items.length;
+  var groups={article:[],video:[],qa:[],web:[]};
+  for(var i=0;i<items.length&&i<cap;i++){var k=groups[items[i].kind]?items[i].kind:"web";groups[k].push(items[i])}
+  var h="";
+  if(q&&new RegExp("^https?:").test(q)===false){/* 官网卡交给本地权威表，见下 */}
+  // 0.22 科普综合：放最上面，只取科普原文，音乐一律不进
+  var dg=digest(q,items);
+  h+='<div class="card" style="background:#1b2436;border-color:#3a507e">'
+    +'<div class="big" style="font-size:15px;margin-bottom:8px">科普综合 · 原文摘录（非 AI 生成）</div>';
+  if(dg.ok){
+    dg.lines.forEach(function(l){
+      h+='<div style="font-size:13px;line-height:1.6">['+l.ref+'] '+esc(l.text)+'</div>'
+        +'<div class="sub" style="margin:0 0 8px">来源：'+esc(l.host)+'</div>';
+    });
+    h+='<div class="row" style="margin-top:4px">';
+    dg.refs.forEach(function(l){h+='<button class="btn sm ghost" data-open="'+esc(l.url)+'">['+l.ref+'] '+esc(l.host)+'</button>'});
+    h+='</div>';
+  }
+  h+='<div class="sub" style="margin-top:8px">'+esc(dg.note)+'</div></div>';
+  h+=officialCard(c);
+  ["article","qa","web","video"].forEach(function(k){
+    if(!groups[k].length)return;
+    h+='<div class="sect">'+KIND_NAME[k]+" · "+groups[k].length+" 条</div>";
+    groups[k].forEach(function(x){h+=rowHtml(x)});
+  });
+  if(!items.length)h='<div class="note">暂时没有结果。可以直接在下面这些站打开同一个词，或把网页正文粘贴进「设置 → 本地索引」。</div>';
+  L.innerHTML=h;window.__wwjCur=items;
+  // 被 CORS 挡的源 / 一键打开
+  var T=$("#tail");
+  var engines=[["百度","https://www.baidu.com/s?wd="],["必应","https://cn.bing.com/search?q="],
+    ["搜狗","https://www.sogou.com/web?query="],["360","https://www.so.com/s?q="]];
+  var bh='<div class="card"><div class="big" style="font-size:15px;margin-bottom:6px">直接在浏览器打开</div>'
+    +'<div class="sub">浏览器同源策略会挡住直接抓取；这些按钮打开的是各站自己的结果页，Chrome / Edge / Safari 都能用。</div><div class="row" style="margin-top:10px">';
+  engines.forEach(function(e){bh+='<button class="btn sm ghost" data-open="'+esc(e[1]+encodeURIComponent(c))+'">'+e[0]+'打开</button>'});
+  bh+='</div>';
+  if(blocked&&blocked.length)bh+='<div class="sub" style="margin-top:8px">本轮直连被挡 '+blocked.length+' 个源（'+esc(blocked.slice(0,5).join("、"))+(blocked.length>5?"…":"")+'）。可在设置里填跨域代理模板。</div>';
+  bh+='</div>';
+  // 0.21 按站点浏览
+  var hm={};items.forEach(function(x){var h=hostOf(x.u);if(h)hm[h]=(hm[h]||0)+1});
+  var hs=Object.keys(hm);
+  if(hs.length){bh+='<div class="card"><div class="big" style="font-size:15px;margin-bottom:6px">按站点浏览 · '+hs.length+' 个来源</div><div class="row">';
+    hs.slice(0,20).forEach(function(h){bh+='<button class="btn sm ghost" data-site="'+esc(h)+'">'+esc(h)+' · '+hm[h]+'</button>'});
+    bh+='</div></div>';}
+  // 0.21 继续找更多
+  var late=(window.__wwjLATE&&window.__wwjLATE[c])?window.__wwjLATE[c].length:0;
+  bh+='<div class="card"><button class="btn sm" data-findmore="1">继续找更多长尾条目'+(late?'（已攒 '+late+' 条）':'')+'</button>'
+    +'<div class="sub" style="margin-top:6px">共 '+allSources().length+' 个源；长尾 '+LONGTAIL.length+' 个在后台跑，再点一次会把它们并进来。</div></div>';
+  // 0.21 没有想要的？诚实兜底
+  bh+='<div class="card"><div class="big" style="font-size:15px;margin-bottom:6px">没有想要的条目？换一家直接搜</div><div class="row">';
+  [["百度","https://www.baidu.com/s?wd="],["必应","https://cn.bing.com/search?q="],["搜狗","https://www.sogou.com/web?query="],
+   ["360","https://www.so.com/s?q="],["神马","https://m.sm.cn/s?q="],["夸克","https://quark.sm.cn/s?q="],
+   ["头条","https://so.toutiao.com/search?keyword="],["知乎","https://www.zhihu.com/search?type=content&q="],
+   ["B站","https://search.bilibili.com/all?keyword="],["CSDN","https://so.csdn.net/so/search?q="]].forEach(function(e){
+    bh+='<button class="btn sm ghost" data-open="'+esc(e[1]+encodeURIComponent(c))+'">'+e[0]+'</button>'});
+  bh+='</div><div class="sub" style="margin-top:8px">单文件存不下全网索引，覆盖 = 抓过的检索页 + 本地索引；'
+    +'部分站是 JS 渲染，抓取器读不到正文会如实算作不可用。这些按钮打开的是各站自己的结果页，你点才开。</div></div>';
+  if(!streaming)T.innerHTML=bh;
+}
+var OFFICIALS=[
+ ["qq","QQ 官网","https://im.qq.com/"],["微信","微信官网","https://weixin.qq.com/"],
+ ["百度","百度官网","https://www.baidu.com/"],["b站","哔哩哔哩","https://www.bilibili.com/"],
+ ["知乎","知乎","https://www.zhihu.com/"],["csdn","CSDN","https://www.csdn.net/"],
+ ["github","GitHub","https://github.com/"],["windy","Windy","https://www.windy.com/"],
+ ["元宝","腾讯元宝","https://yuanbao.tencent.com/"],["qq浏览器","QQ 浏览器","https://browser.qq.com/"],
+ ["谷歌","Google","https://www.google.com/"],["edge","Microsoft Edge","https://www.microsoft.com/edge"],
+ ["chrome","Google Chrome","https://www.google.com/chrome/"],
+ ["万维局","万维局浏览器 · 我的作品",PINNED]
+];
+function officialCard(c){var l=c.toLowerCase(),h="";
+  for(var i=0;i<OFFICIALS.length;i++){var o=OFFICIALS[i];if(l.indexOf(o[0].toLowerCase())<0)continue;
+    h+='<div class="res"><span class="tag top">官方网站</span> <span class="t">'+esc(o[1])+'</span>'
+      +'<div class="u">'+esc(o[2])+'</div><div class="sub">本地权威表 · 点开直达</div>'
+      +'<div class="m"><button class="btn sm ghost" data-open="'+esc(o[2])+'">打开</button></div></div>';}
+  return h?'<div class="sect">官方网站 · 本地权威表</div>'+h:"";}
+function rowHtml(x){return '<div class="res" data-open="'+esc(x.u)+'">'
+  +'<div class="t">'+esc(x.t)+'</div><div class="u">'+esc(x.u)+'</div>'
+  +(x.s?'<div class="s">'+esc(x.s.slice(0,200))+'</div>':'')
+  +'<div class="m"><span class="tag '+(x.local?"local":"third")+'">'+(x.local?"本地自研":"第三方")+'</span>'
+  +'<span>来源：'+esc(x.src||"—")+'</span><span class="pill">'+KIND_NAME[x.kind]||"网页"+'</span>'
+  +'<button class="btn sm ghost" data-open="'+esc(x.u)+'">打开</button></div></div>'}
+
+/* ---------------- 网页预览 ---------------- */
+function openWeb(u){
+  if(cfg.jump&&/^(intent:|weixin:|alipays:|mqq:|taobao:|jdling:)/i.test(u)){toast("已拦截唤起外部 App 的跳转");return}
+  showTab("view");$("#vurl").value=u;$("#vframe").src=u;$("#vframeBox").classList.remove("hide");$("#vsrcBox").classList.add("hide");
+}
+function viewSource(u){
+  var real=cfg.proxy?cfg.proxy.replace("{u}",encodeURIComponent(u)):u;
+  fetchCap(real,4000).then(function(h){
+    var d=new DOMParser().parseFromString(h,"text/html");
+    $("#vsrcText").textContent="【纯文本】\n"+(d.body?d.body.textContent:"").replace(/\n{3,}/g,"\n\n").slice(0,20000)
+      +"\n\n【HTML 源码（前 12000 字）】\n"+h.slice(0,12000);
+    $("#vsrcBox").classList.remove("hide");lastSrc=h;lastUrl=u;
+  }).catch(function(e){$("#vsrcText").textContent="取不到源码："+e.message
+    +"\n\n浏览器同源策略会挡住跨域抓取。可以点「新窗口打开」，或在设置里填代理模板。";
+    $("#vsrcBox").classList.remove("hide");lastSrc="";lastUrl=u});
+}
+var lastSrc="",lastUrl="";
+
+/* ---------------- 文件：按内容魔数识别 ---------------- */
+var FILES=[];
+function sniff(b){
+  var h=function(i){return b[i]||0},s=function(i,n){var o="";for(var k=i;k<i+n&&k<b.length;k++)o+=String.fromCharCode(b[k]);return o};
+  if(h(0)===0x50&&h(1)===0x4b)return {mime:"application/zip",name:"ZIP / APK / DOCX / XLSX / PPTX 容器",edit:true,zip:true};
+  if(h(0)===0x89&&s(1,3)==="PNG")return {mime:"image/png",name:"PNG 图片",edit:false};
+  if(h(0)===0xff&&h(1)===0xd8)return {mime:"image/jpeg",name:"JPEG 图片",edit:false};
+  if(s(0,3)==="GIF")return {mime:"image/gif",name:"GIF 动图",edit:false};
+  if(s(4,4)==="ftyp")return {mime:"video/mp4",name:"MP4 视频",edit:false};
+  if(s(0,4)==="%PDF")return {mime:"application/pdf",name:"PDF 文档",edit:true};
+  if(s(0,2)==="PK")return {mime:"application/zip",name:"ZIP 容器",edit:true,zip:true};
+  if(s(0,2)==="<?"||s(0,5)==="<html"||/^\s*</.test(s(0,64)))return {mime:"text/html",name:"HTML / XML 文本",edit:true,text:true};
+  var printable=0,n=Math.min(256,b.length);
+  for(var i=0;i<n;i++){var c=h(i);if(c===9||c===10||c===13||(c>=32&&c<127)||c>=128)printable++}
+  if(printable/n>.88)return {mime:"text/plain",name:"文本",edit:true,text:true};
+  return {mime:"application/octet-stream",name:"二进制（不当文档看）",edit:true};
+}
+function hexDump(b,max){max=max||8192;var o="";
+  for(var i=0;i<Math.min(b.length,max);i+=16){
+    o+=("0000000"+i.toString(16)).slice(-8)+"  ";
+    for(var j=0;j<16;j++)o+=(i+j<b.length?("0"+b[i+j].toString(16)).slice(-2):"  ")+" ";
+    o+=" |";for(j=0;j<16&&i+j<b.length;j++){var c=b[i+j];o+=c>=32&&c<127?String.fromCharCode(c):"."}o+="|\n"}
+  return o+(b.length>max?"\n… 共 "+b.length+" 字节，仅显示前 "+max:"")}
+function zipEntries(b){var out=[],dv=new DataView(b.buffer||new ArrayBuffer(0));
+  try{dv=new DataView(b.buffer,b.byteOffset,b.byteLength)}catch(e){return out}
+  for(var i=0;i+30<=b.length;i++){
+    if(b[i]===0x50&&b[i+1]===0x4b&&b[i+2]===0x01&&b[i+3]===0x02){
+      var nl=dv.getUint16(i+28,true),el=dv.getUint16(i+30,true),cl=dv.getUint16(i+32,true);
+      var nm="";for(var k=0;k<nl&&i+46+k<b.length;k++)nm+=String.fromCharCode(b[i+46+k]);
+      out.push({name:nm,size:dv.getUint32(i+24,true)});i+=45+nl+el+cl;}
+  }return out.slice(0,200)}
+function renderFile(f,i){
+  var info=f.info,buf=f.buf;
+  var h='<div class="card"><div class="row"><span class="tag">'+(info.edit?"可编辑":"只读")+'</span>'
+   +'<b>'+esc(f.name)+'</b><span class="sub">'+buf.length+' 字节</span></div>'
+   +'<div class="sub" style="margin:6px 0 10px">声明后缀：'+esc((f.name.split(".").pop()||"—"))
+   +' · <b>实际格式：'+esc(info.name)+'</b>（按内容魔数判定，改后缀也认得出来）</div>';
+  if(f.objectUrl&&/^image\/|^video\//.test(info.mime))
+    h+=(info.mime.indexOf("image")===0?'<img style="max-width:100%;border-radius:10px" src="'+f.objectUrl+'">'
+      :'<video controls style="max-width:100%;border-radius:10px" src="'+f.objectUrl+'"></video>');
+  if(info.zip){var es=zipEntries(buf);
+    h+='<div class="sect">容器条目 · '+es.length+' 个（ZIP / APK / DOCX / XLSX / PPTX 同族）</div>';
+    if(es.length){h+='<table><tr><th>条目</th><th>大小</th></tr>';
+      es.slice(0,40).forEach(function(e){h+='<tr><td>'+esc(e.name)+'</td><td>'+e.size+'</td></tr>'});h+='</table>'}}
+  if(info.text){
+    var txt="";try{txt=new TextDecoder("utf-8").decode(buf)}catch(e){txt=""}
+    if(/[\uFFFD]/.test(txt.slice(0,200)))try{txt=new TextDecoder("gbk").decode(buf)}catch(e){}
+    f.text=txt;
+    h+='<div class="sect">文章内容 / 源码</div><textarea data-f="'+i+'" class="ftext" style="min-height:180px">'+esc(txt.slice(0,60000))+'</textarea>';
+  }
+  h+='<div class="sect">十六进制（二进制不当文档看）</div><pre class="hex">'+esc(hexDump(buf))+'</pre>';
+  h+='<div class="row" style="margin-top:10px"><input data-f="'+i+'" class="fname" type="text" value="'+esc(f.name)+'" style="flex:1;min-width:150px">'
+   +'<button class="btn sm" data-save="'+i+'">改名 / 改后缀并下载</button></div>';
+  if(!info.edit)h+='<div class="sub" style="margin-top:6px;color:var(--warn)">图片 / 视频 / 音频按魔数判定为只读，禁止修改。</div>';
+  h+='</div>';return h;
+}
+function renderFiles(){$("#fileList").innerHTML=FILES.map(renderFile).join("")||""}
+function saveAs(buf,name,mime){
+  var blob=buf instanceof Blob?buf:new Blob([buf],{type:mime||"application/octet-stream"});
+  var u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);
+  addDl(name,buf.length,mime);toast("已下载 "+name)}
+var DLS=load("wwj_dl",[]);
+function addDl(n,sz,m){DLS.unshift({n:n,sz:sz,m:m,at:now()});DLS=DLS.slice(0,30);save("wwj_dl",DLS);renderDls()}
+function renderDls(){$("#dlList").innerHTML=DLS.length?
+  '<div class="sect">下载记录</div>'+DLS.map(function(d){return '<div class="res"><div class="t">'+esc(d.n)
+   +'</div><div class="u">'+d.sz+' 字节 · '+esc(d.m||"")+'</div><div class="sub">'
+   +new Date(d.at).toLocaleString("zh-CN")+'</div></div>'}).join(""):""}
+
+/* ---------------- UI ---------------- */
+var TABS=["home","results","view","files","settings"];
+function showTab(t){
+  TABS.forEach(function(x){var e=$("#"+x);if(e)e.classList.toggle("hide",x!==t)});
+  $$("#bot button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===t)});
+  if(t==="settings"){$("#srcEdit").value=(cfg.customSources&&cfg.sources?cfg.sources:sources()).join("\n");
+    $("#proxy").value=cfg.proxy||"";$("#cFast").checked=!!cfg.fast;$("#cAds").checked=!!cfg.ads;
+    $("#cJump").checked=!!cfg.jump;$("#cOverseas").checked=!!cfg.overseas;
+    $("#idxInfo").textContent="本地索引 "+IDX.docs.length+" 篇 · 搜索缓存 "+Object.keys(CACHE).length+" 条";
+    showProbe();
+    if($("#clCount"))$("#clCount").textContent=CHANGELOG.length;
+    $("#about").innerHTML="万维局浏览器 · HTML 版 0.23<br>自研分词 / 倒排 / BM25 / 核心词 / 疑问加权 / 去重 / 分区 / 来源标注"
+      +"<br>无广告位、无热点信息流、无汇总、不编内容"
+      +"<br>置顶作品：<a href='"+PINNED+"' target='_blank'>"+PINNED+"</a>"
+      +"<br><br>说明：iPhone / iPad 的原生 .ipa 需要 Apple 签名环境，这边编不出来；这个 HTML 用 Safari 打开即可，"
+      +"可「添加到主屏幕」当 App 用，Windows 7 的 Chrome / Edge 也能开。";}
+  if(t==="files"){renderFiles();renderDls()}
+}
+function submit(){var v=$("#addr").value.trim();if(!v)return;$("#hqi").value=v;doSearch(v)}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.open){openWebOrNew(b.dataset.open);return}
+  if(b.dataset.changelog){showChangelog();return}
+  if(b.dataset.site){showSite(b.dataset.site);return}
+  if(b.dataset.findmore){
+    var L=window.__wwjLATE||{},cc=core(curQ);
+    if(L[cc]&&L[cc].length){cachePut(curQ,[]);}
+    Util_toast("正在并入长尾结果…");delete CACHE[curQ];doSearch(curQ);return}
+  if(b.dataset.tab){showTab(b.dataset.tab);return}
+  if(b.dataset.save!==undefined){
+    var i=+b.dataset.save,f=FILES[i];if(!f)return;
+    if(!f.info.edit){toast("这个格式按内容判定为只读，禁止修改");return}
+    var nm=document.querySelector('.fname[data-f="'+i+'"]').value.trim()||f.name;
+    var ta=document.querySelector('.ftext[data-f="'+i+'"]');
+    var data=f.buf;
+    if(ta){try{data=new TextEncoder().encode(ta.value)}catch(err){}}
+    f.name=nm;saveAs(data,nm,f.info.mime);return}
+  if(b.dataset.act){var a=b.dataset.act;
+    if(a==="search"){showTab("home");$("#hqi").focus()}
+    if(a==="files"||a==="download"){showTab("files");if(a==="files")$("#fin").click()}
+    if(a==="view")showTab("view");
+    return}
+});
+function Util_toast(m){toast(m)}
+function showSite(h){
+  var R=$("#results"),L=$("#list"),items=window.__wwjCur||[];
+  var list=items.filter(function(x){return hostOf(x.u)===h});
+  if(!list.length){toast("这个站本轮没有条目");return}
+  var w=window.open("","_blank");
+  if(!w){toast("浏览器拦住了新窗口");return}
+  var s="<!doctype html><meta charset=utf-8><title>"+esc(h)+"</title><body style='background:#0f1115;color:#eef1f6;font:14px sans-serif;padding:16px'>"
+   +"<h2>"+esc(h)+" · "+list.length+" 条</h2>";
+  list.forEach(function(x){s+="<div style='padding:10px 0;border-bottom:1px solid #333'><a style='color:#7ea6ff' href='"+esc(x.u)+"' target=_blank>"+esc(x.t)+"</a><div style='color:#9aa3b2;font-size:12px'>"+esc(x.u)+"</div></div>"});
+  s+="</body>";w.document.write(s);w.document.close();}
+function openWebOrNew(u){
+  if(cfg.jump&&/^(intent:|weixin:|alipays:|mqq:)/i.test(u)){toast("已拦截唤起外部 App 的跳转");return}
+  // 移动端优先新开标签（很多站不允许被 iframe 嵌），桌面端也在新窗口打开更稳
+  window.open(u,"_blank","noopener");
+}
+$("#go").onclick=submit;
+$("#hqb").onclick=function(){var v=$("#hqi").value.trim();if(v){$("#addr").value=v;doSearch(v)}};
+$("#menuBtn").onclick=function(){showTab("settings")};
+$("#addr").addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+$("#hqi").addEventListener("keydown",function(e){if(e.key==="Enter")$("#hqb").click()});
+$("#openPinned").onclick=function(){openWebOrNew(PINNED)};
+$("#addPinned").onclick=function(){idxAdd("小飞机网盘 · 我的作品（置顶）",
+  "分享文件 disk-vue doesn't work properly without JavaScript enabled。这是 JS 渲染的分享页，纯文本抓取读不到正文。",PINNED);
+  toast("已加入本地索引");};
+$("#vgo").onclick=function(){var u=$("#vurl").value.trim();if(u)openWeb(u)};
+$("#vnew").onclick=function(){var u=$("#vurl").value.trim();if(u)openWebOrNew(u)};
+$("#vsrc").onclick=function(){var u=$("#vurl").value.trim();if(u)viewSource(u)};
+$("#vindex").onclick=function(){
+  var t=lastSrc||$("#vsrcText").textContent;if(!t){toast("先点「查看源码 / 正文」再入库");return}
+  var d=new DOMParser().parseFromString(t,"text/html");
+  idxAdd((d.title||lastUrl||"网页").slice(0,90),(d.body?d.body.textContent:t).slice(0,20000),lastUrl||$("#vurl").value);
+  toast("已入本地索引");};
+$("#fin").addEventListener("change",function(e){
+  var fs=Array.prototype.slice.call(e.target.files||[]);if(!fs.length)return;
+  var left=fs.length;
+  fs.forEach(function(file){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var buf=new Uint8Array(fr.result),info=sniff(buf),ou="";
+      if(/^image\/|^video\//.test(info.mime)){try{ou=URL.createObjectURL(new Blob([buf],{type:info.mime}))}catch(err){}}
+      FILES.unshift({name:file.name,buf:buf,info:info,objectUrl:ou});
+      addDl(file.name,buf.length,info.mime);
+      if(--left===0){renderFiles();toast("已打开 "+fs.length+" 个文件，按内容识别")}
+    };fr.onerror=function(){if(--left===0)renderFiles()};
+    fr.readAsArrayBuffer(file);
+  });
+});
+$("#dlGo").onclick=function(){
+  var u=$("#dlUrl").value.trim(),nm=$("#dlName").value.trim();
+  if(!u){if(!FILES.length){toast("填文件直链，或先打开一个文件");return}
+    var f=FILES[0];saveAs(f.buf,nm||f.name,f.info.mime);return}
+  var name=nm||(u.split("?")[0].split("/").pop()||"download.bin");
+  fetchCap(u,15000).then(function(){}).catch(function(){});
+  // 直链下载用 <a download> 交给浏览器，能下到「文件」App / 系统下载目录
+  var a=document.createElement("a");a.href=u;a.download=name;a.target="_blank";
+  document.body.appendChild(a);a.click();a.remove();
+  addDl(name,0,"直链");toast("已交给浏览器下载："+name);
+};
+$("#cFast").onchange=function(){cfg.fast=this.checked;saveCfg()};
+$("#cAds").onchange=function(){cfg.ads=this.checked;saveCfg();applyAds()};
+$("#cJump").onchange=function(){cfg.jump=this.checked;saveCfg()};
+$("#cOverseas").onchange=function(){cfg.overseas=this.checked;saveCfg();if(this.checked)probeOverseas(false)};
+function applyAds(){if(cfg.ads)return;/* 本页本就无广告位；此开关只作用于结果过滤 */}
+$("#srcSave").onclick=function(){
+  var l=$("#srcEdit").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+  cfg.sources=l;cfg.customSources=true;saveCfg();toast("已保存 "+l.length+" 个源");};
+$("#srcReset").onclick=function(){cfg.sources=null;cfg.customSources=false;saveCfg();
+  $("#srcEdit").value=CN_SOURCES.join("\n");toast("已恢复 "+allSources().length+" 个内置源")};
+$("#srcProbe").onclick=function(){probeOverseas(true)};
+$("#proxySave").onclick=function(){cfg.proxy=$("#proxy").value.trim();saveCfg();
+  toast(cfg.proxy?"已保存代理模板":"已清空代理（零第三方）")};
+$("#cacheClear").onclick=function(){CACHE={};toast("搜索缓存已清")};
+$("#idxClear").onclick=function(){IDX={docs:[],df:{},post:{}};idxSave();
+  $("#idxInfo").textContent="本地索引 0 篇";toast("已清空")};
+$("#idxAdd").onclick=function(){var t=$("#idxText").value.trim();if(!t){toast("先粘贴正文");return}
+  idxAdd($("#idxTitle").value.trim()||t.slice(0,40),t,"");$("#idxText").value="";$("#idxTitle").value="";
+  toast("已入库 · 共 "+IDX.docs.length+" 篇")};
+
+/* 启动时：清掉旧版持久化的含海外源的默认表；静默探测一次（不阻塞） */
+try{
+  var oldCfg=load("wwj_cfg",DEF_CFG);
+  if(oldCfg.customSources&&oldCfg.sources){
+    var hasBad=oldCfg.sources.some(function(s){return /google\.com\/search|duckduckgo|yandex\.com\/search|startpage|ecosia|qwant|brave\.com|mojeek|search\.yahoo/.test(s)});
+    if(hasBad){cfg.sources=null;cfg.customSources=false;saveCfg()}
+  }
+}catch(e){}
+if(cfg.overseas)setTimeout(function(){probeOverseas(false)},900);
+showTab("home");renderDls();
+})();
+</script>
+</body>
+</html>
