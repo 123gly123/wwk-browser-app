@@ -2329,7 +2329,7 @@ try { MicroLog.pageOpenIfNew(url); } catch (Throwable ignore) {}
              * framework 完全一致，运行时由真机 WebView 正常回调。 */
             public boolean onShowFileChooser(WebView view,
                     android.webkit.ValueCallback<android.net.Uri[]> cb,
-                    android.webkit.WebChromeClient$FileChooserParams params) {
+                    android.webkit.WebChromeClient.FileChooserParams params) {
                 try {
                     if (webFileCb != null) { try { webFileCb.onReceiveValue(null); } catch (Throwable ignore) {} }
                     webFileCb = cb;
