@@ -82,17 +82,7 @@
         <activity android:name=".PluginActivity" android:exported="false"
             android:label="插件 · 词库 / 书籍 / NovaIDE"
             android:configChanges="orientation|screenSize|keyboardHidden" />
-        <service android:name=".WwjAccService"
-            android:label="@string/acc_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice"
-                android:resource="@xml/wwj_acc" />
-        </service>
-        <provider android:name=".FilesProvider"
+<provider android:name=".FilesProvider"
             android:authorities="com.wanweiju.browser.files"
             android:exported="false"
             android:grantUriPermissions="true" />

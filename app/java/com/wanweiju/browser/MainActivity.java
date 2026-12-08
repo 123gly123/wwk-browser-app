@@ -4079,7 +4079,7 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
         bot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { botDialog(); }});
         box.addView(bot);
         box.addView(Util.tv(this, BotGuide.note(), 11, Util.SUB));
-        Button lg = Util.ghost(this, "📄 隐私政策 · 用户协议 · 无障碍专项说明  ▸");
+        Button lg = Util.ghost(this, "📄 隐私政策 · 用户协议  ▸");
         lg.setTextSize(13);
         lg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { legalDialog(); }});
         box.addView(lg, new LinearLayout.LayoutParams(-1, -2));
@@ -6684,7 +6684,7 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
             });
             all.addView(b, new LinearLayout.LayoutParams(-1, -2));
         }
-        // 0.59：一键发布仓库 / 提交点不动时的无障碍兜底；不改 DevMode.TOOLS，
+        // DNS 调试项直接挂在面板上；不改 DevMode.TOOLS，
         // 面板工具数量与历史验证保持一致
         // 0.69：DNS 调试两项，直接挂在面板上，不动 DevMode.TOOLS / devRun 的 case 编号
         Button dnsUp = Util.ghost(this, "🌐 DNS 调试模式 · 切换上游（含 Google 8.8.8.8）");
@@ -6711,14 +6711,7 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
             }
         });
         all.addView(dnsClear, new LinearLayout.LayoutParams(-1, -2));
-        Button acc = Util.ghost(this, "♿ 无障碍辅助点击 · 开启 / 状态（一键发布仓库兜底）");
-        acc.setTextSize(12);
-        acc.setGravity(android.view.Gravity.LEFT | android.view.Gravity.CENTER_VERTICAL);
-        acc.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { accClickDialog(); }
-        });
-        all.addView(acc, new LinearLayout.LayoutParams(-1, -2));
-        ScrollView sv = new ScrollView(this); sv.addView(all);
+ScrollView sv = new ScrollView(this); sv.addView(all);
         new AlertDialog.Builder(this)
             .setTitle(DevMode.panelTitle())
             .setView(sv)
@@ -7185,7 +7178,7 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
             if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
         }});
         box.addView(agree, new LinearLayout.LayoutParams(-1, -2));
-        Button read = Util.ghost(this, "看全文（隐私政策 / 用户协议 / 无障碍 / 权限）");
+        Button read = Util.ghost(this, "看全文（隐私政策 / 用户协议 / 权限）");
         read.setTextSize(13);
         read.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
@@ -7224,15 +7217,15 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
     /** 设置 / 关于共用的协议入口：四份全文逐份可看、可复制 */
     private void legalDialog() {
         LinearLayout box = padBox();
-        box.addView(Util.tv(this, "隐私政策 · 用户协议 · 无障碍专项说明", 17, Util.TEXT));
+        box.addView(Util.tv(this, "隐私政策 · 用户协议", 17, Util.TEXT));
         TextView v = Util.tv(this, "版本 " + Legal.VERSION + " · " + Legal.DATE
                 + " · 如实列明联网行为与权限，无账号、无自家服务器、无第三方统计。", 11, Util.SUB);
         v.setPadding(0, Util.dp(this, 6), 0, Util.dp(this, 10));
         box.addView(v);
         String[] names = { "📄 隐私政策（全文）", "📄 用户协议 / 服务条款（全文）",
-                           "♿ 无障碍专项说明（全文）", "🔐 权限清单（逐条用途）",
-                           "📋 四份全文合并（可长按复制）" };
-        final String[] texts = { Legal.privacy(), Legal.terms(), Legal.accessibility(),
+                           "🔐 权限清单（逐条用途）",
+                           "📋 三份全文合并（可长按复制）" };
+        final String[] texts = { Legal.privacy(), Legal.terms(),
                                  Legal.permissionsText(), Legal.all() };
         for (int i = 0; i < names.length; i++) {
             final int k = i;
@@ -7248,156 +7241,7 @@ try { MicroLog.pageOpenIfNew(retry); } catch (Throwable ignore) {}
                 .setNegativeButton("关闭", null).show();
     }
 
-    /* ==================== 0.60：无障碍辅助点击（修「开了却没作用」） ==================== */
-    /**
-     * 系统无障碍开关是否开了本服务。0.60 放宽：不同 ROM 存的是
-     * `包名/完整类名` 或短格式，只认服务类名命中即可，不再要求两段同时出现。
-     */
-    private boolean accEnabled() {
-        try {
-            String s = android.provider.Settings.Secure.getString(getContentResolver(),
-                    android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            return s != null && s.contains("WwjAccService");
-        } catch (Throwable e) { return false; }
-    }
 
-    private void accSaveState() {
-        try { Prefs.setRaw(this, WwjAccService.KEY, AccClick.serialize()); }
-        catch (Throwable ignore) {}
-    }
-    private void accLoadState() {
-        try { AccClick.sync(Prefs.raw(this, WwjAccService.KEY, "")); }
-        catch (Throwable ignore) {}
-    }
-
-    /**
-     * 0.60：GitHub 助手 / 开发者面板共用。
-     * 0.59 三条真因（状态只在内存 / 纯事件驱动不扫 / 60 秒太短）已在
-     * AccClick + WwjAccService 修掉；这里负责显示诊断、写盘、发广播立即触发一次扫描。
-     */
-    /**
-     * 0.67：用户说「点了第一下就不继续、不会点取消、也不会自动串到选文件」。
-     * 链式流程由 AccClick.armFlow 驱动，服务按步骤推进；这里只负责写盘 +
-     * 发广播立刻扫一次。走到「选文件」就停，选文件与提交仍由用户本人做。
-     */
-    private void armAccFlow() {
-        AccClick.armFlow(System.currentTimeMillis());
-        accSaveState();
-        try { sendBroadcast(new Intent(WwjAccService.ACTION_SCAN)); }
-        catch (Throwable ignore) {}
-        Util.toast(this, "已串起：关提示 → Add file → Upload files → 选文件；"
-                + "到选文件就停，作者只选文件并点提交（不自动提交）");
-    }
-
-    private void accClickDialog() {
-        accLoadState();                       // 读回服务写的诊断，跨进程也看得到
-        final long now = System.currentTimeMillis();
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int p = Util.dp(this, 16); box.setPadding(p, p, p, p);
-        box.addView(Util.tv(this, "♿ 无障碍辅助点击", 17, Util.TEXT));
-        TextView st = Util.tv(this,
-                "系统开关：" + (accEnabled() ? "已开启 ✓" : "未开启")
-              + "\n服务连上：" + (AccClick.connected() ? "是 ✓" : "否")
-              + "\n当前状态：" + AccClick.status(now)
-              + "\n已扫描 " + AccClick.scans() + " 次 · 拿到根节点 " + AccClick.rootOk() + " 次",
-                12, Util.ACCENT);
-        st.setPadding(0, Util.dp(this, 6), 0, Util.dp(this, 8));
-        box.addView(st);
-        TextView note = Util.tv(this, AccClick.note(), 11, Util.SUB);
-        note.setPadding(0, 0, 0, Util.dp(this, 10));
-        box.addView(note);
-
-        final android.app.AlertDialog[] holder = new android.app.AlertDialog[1];
-
-        // 0.60 新增：一屏自检，把「明明开了却没作用」的卡点摊开
-        Button diag = Util.ghost(this, "🔍 自检 / 诊断：到底卡在哪一步");
-        diag.setTextSize(13);
-        diag.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            accLoadState();
-            devInfo("无障碍自检", AccClick.diagnose(System.currentTimeMillis())
-                    + "\n\n系统开关读取：" + (accEnabled() ? "已开启" : "未开启"));
-        }});
-        box.addView(diag, new LinearLayout.LayoutParams(-1, -2));
-        Button legal = Util.ghost(this, "📄 无障碍专项说明 / 隐私");
-        legal.setTextSize(12);
-        legal.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            devInfo("无障碍专项说明", Legal.accessibility() + "\n\n" + Legal.privacy());
-        }});
-        box.addView(legal, new LinearLayout.LayoutParams(-1, -2));
-
-        if (!accEnabled()) {
-            box.addView(Util.tv(this,
-                    "需要先由作者在系统设置里手动开启「万维局浏览器 · 辅助点击」。"
-                  + "App 不能替作者打开这个开关，也不会后台偷偷启用；"
-                  + "不开启的话，一键按钮仍走原来的网页注入通道，"
-                  + "GitHub 改版点不动时请手动点网页里的按钮。", 12, Util.TEXT));
-            Button go = Util.btn(this, "去系统设置开启（手动）");
-            go.setTextSize(14);
-            go.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                    Util.toast(MainActivity.this, "在系统列表里找到「万维局浏览器 · 辅助点击」并打开，然后回来");
-                } catch (Throwable e) {
-                    Util.toast(MainActivity.this, "打不开系统无障碍设置：" + e.getMessage());
-                }
-                if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
-            }});
-            box.addView(go, new LinearLayout.LayoutParams(-1, -2));
-            box.addView(Util.tv(this,
-                    "开启后回到这里，选一个要帮作者点的按钮组；"
-                  + "没找到按钮会如实提示，不会假装已经发布。", 11, Util.SUB));
-        } else {
-            box.addView(Util.section(this, "⛓ 一键串到选文件（0.67 新增）"));
-            TextView fn = Util.tv(this, AccClick.flowNote(), 11, Util.SUB);
-            fn.setPadding(0, Util.dp(this, 4), 0, Util.dp(this, 8));
-            box.addView(fn);
-            Button chain = Util.btn(this, "⛓ 串起：关提示 → 添加文件 → 选文件（作者只选文件 + 提交）");
-            chain.setTextSize(13);
-            chain.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                armAccFlow();
-                if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
-            }});
-            box.addView(chain, new LinearLayout.LayoutParams(-1, -2));
-            box.addView(Util.tv(this,
-                    "第 ① 步「关挡路提示」只点纯取消 / 关闭，表单里的 Cancel / Delete / Sign out 一律不点；"
-                  + "6 秒没看到提示会自动跳过，不会卡住。", 10, Util.SUB));
-            box.addView(Util.section(this, "选一个要帮作者点的按钮（窗口 " + (AccClick.WINDOW_MS / 1000) + " 秒）"));
-            for (int i = 0; i < AccClick.GROUPS.length; i++) {
-                final String[] g = AccClick.GROUPS[i];
-                Button b = Util.ghost(this, "♿ " + g[0] + " · " + g[1]);
-                b.setTextSize(12);
-                b.setGravity(android.view.Gravity.LEFT | android.view.Gravity.CENTER_VERTICAL);
-                b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                    String[] words = new String[g.length - 2];
-                    System.arraycopy(g, 2, words, 0, words.length);
-                    AccClick.arm(System.currentTimeMillis(), words);
-                    accSaveState();           // 写盘：服务冷启动也能读到
-                    try { sendBroadcast(new Intent(WwjAccService.ACTION_SCAN)); }
-                    catch (Throwable ignore) {}   // 立刻扫一次，不等窗口事件
-                    Util.toast(MainActivity.this,
-                            "已就绪：" + (AccClick.WINDOW_MS / 1000) + " 秒内去网页里操作，作者会帮作者点「"
-                          + g[0] + "」；只点一下就收工，没找到会如实提示");
-                    if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
-                }});
-                box.addView(b, new LinearLayout.LayoutParams(-1, -2));
-            }
-            Button cancel = Util.ghost(this, "取消待点任务 / 查看结果");
-            cancel.setTextSize(12);
-            cancel.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                AccClick.cancel(); accSaveState();
-                Util.toast(MainActivity.this, AccClick.status(System.currentTimeMillis()));
-                if (holder[0] != null) try { holder[0].dismiss(); } catch (Throwable ignore) {}
-            }});
-            box.addView(cancel, new LinearLayout.LayoutParams(-1, -2));
-        }
-        ScrollView sv = new ScrollView(this); sv.addView(box);
-        holder[0] = new AlertDialog.Builder(this)
-            .setTitle("无障碍辅助点击 · 状态 / 自检 / 开启")
-            .setView(sv)
-            .setNegativeButton("关闭", null)
-            .show();
-    }
 
     /** 0.49：带背景的步骤卡，只做展示，不折叠 */
     private View stepCard(String s) {
@@ -8431,7 +8275,7 @@ view.loadUrl(GitHubPages.settingsPagesUrl(ghAssistOwner, ghAssistRepo));
         link.setTextIsSelectable(true);
         link.setPadding(0, Util.dp(this, 6), 0, Util.dp(this, 8));
         box.addView(link);
-        Button legal = Util.ghost(this, "📄 隐私政策 · 用户协议 · 无障碍专项说明（v" + Legal.VERSION + "）");
+        Button legal = Util.ghost(this, "📄 隐私政策 · 用户协议（v" + Legal.VERSION + "）");
         legal.setTextSize(12);
         legal.setOnClickListener(new View.OnClickListener() {
             public void onClick(View x) { legalDialog(); }
