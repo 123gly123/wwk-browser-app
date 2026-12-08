@@ -1,0 +1,53 @@
+万维局浏览器 · 更新日志（本次会话迭代记录 · Asia/Shanghai）
+⏱ 时间口径：0.01–0.76 版是历史日期 / 分钟级记录，构建时的微秒已不可还原，原样保留、不编造；0.77 起每条带真实微秒时间戳（本地时钟 6 位小数 + epoch 绝对微秒）。本版构建 epoch 微秒：1796663852567832 μs。
+v0.147  2026-12-08 01:17:32.567781  ⏱ 1796663852567832 μs
+官网极卡顿 + 官网 TXT 要完整版（不要简单的）。
+① 真因：交付版官网 40,499,665 B，其中 apk-data 14,651,272 B + src-data 24,903,316 B = 39.55 MB（97.6%），是 body 内两个 <script type="text/plain"> 巨型文本节点；解析后 UTF-16 常驻约 80 MB，App 的任何全文档 Text 遍历与 documentElement.outerHTML 都会反复扫这 39.5 MB，滑动与点击排不上主线程。
+② 官网主 JS 新增 detachBlobs()：DOMContentLoaded 后把两个数据块整体 replaceChild 成注释节点（base64 字符集不含连字符，注释定界安全）；blobText() 用 NodeIterator 取回原字符串，waitEl 改收字符串，WWJDl.saveBase64 / emit 下载链路一行不改。官网仍是完整单文件、一点就能下载。
+③ MediaSniff.scanJs 不再取 documentElement.outerHTML（会先拼 40 MB 字符串再 slice），改为只收集 video/audio/source/a[href] 节点片段拼接，所有大页面都受益。
+④ 新增 DocHeavy：官方文档（官网 HTML / 官网_源码 TXT / 内置轻量页 / 全部源码页）并入 noInject，一律不注入翻译 / 输入桥 / 常驻 Observer。
+⑤ 官网 TXT 给完整版：万维局浏览器官网_源码.txt 与官网 HTML 逐字节相等（40 MB，含两块 base64 与全部下载按钮），不是剥离数据的纯净版、不是内置轻量版；改名 .html 打开即可点按钮取走 APK 与源码包。
+如实边界：40 MB 单文件首次读取与一次性解析仍在（几秒），转换后 DOM 不再常驻 39.5 MB 文本节点，持续卡顿消除；可见文案 / 全部 147 版日志 / 校验值 / 按钮一条没删。
+v0.146  2026-12-08 00:34:02.000226  ⏱ 1796661242001967 μs
+「能不能再次使下载速度优化」—— 能，这轮做**三项确定改动**，并如实记下一个**没采用**的方案。
+① **多源探测串行 → 并发首胜**：`fetch()` AUTO 旧版按 urls 顺序串行 `head()`，排第一的慢源要等满 8 s 超时才轮到下一个。新 `FastDownload.headFirst()` 最多 4 源同时发 `Range: bytes=0-0`，第一个拿到总长就开跑、其余立刻 cancel。本地 mock 真跑（第一个源故意慢 400 ms）：**首胜约 0.23~0.33 s vs 串行约 0.44 s**（多次运行有波动，取相对关系）；单源时完全等价，仍是 1 个请求；多发最多 3 个 1 字节探针，如实写进日志。`r.probeMs` 也从写死的 1 改成真实耗时（保底 1，不让报告误显示「零探测」）。
+② **探测流量减负**：`PROBE_BYTES` 256 KiB → 64 KiB，8 源并发时少下 **1.5 MiB** 探测流量，跨境 / 弱网下探测阶段明显变短；测速样本变小，权重仅作参考（如实标注，不假装测速更准）。
+③ **下载连接 KeepAlive 复用**：`streamRange` / `streamRangeAppend` / `streamWhole` / `range` / `whole` 五个下载主体方法读完响应流后不再 `c.disconnect()`，连接归还 HttpURLConnection 连接池，下一段可复用同一条 TCP/TLS 连接，省掉每段一次握手（跨境链路每段 100~300 ms）。**如实**：是否复用由系统协议栈决定，App 不保证；沙盒是 loopback 无 TLS 握手，这项收益只能逻辑说明，**没有本地量化**，也没假装翻倍。探测连接仍 disconnect，并发探针要立刻释放。
+④ **试过但没采用的方案（如实留档）**：本轮先做了「过订阅分段」，本地 A/B 显示**总耗时反而变慢，所以没有采用**。具体：（连接数不变、把每段再切 3 个任务，由线程池队列动态领取，消除慢连接长尾）。本地 mock A/B 真跑 24 MiB、注入一条慢流：**下载阶段确实从 ~550 ms 降到 ~175 ms**，但**总耗时反而从 ~2490 ms 涨到 ~4050 ms** —— 多出来的段文件合并、删除，以及子任务并发写同一文件的元数据开销，把提速全吃掉了；改成「子任务写同一逻辑段文件的不同偏移、段文件数不变」后总耗时仍是 3498 ms → 3984 ms。还单独量过合并缓冲 64 KiB / 256 KiB / 1 MiB / 4 MiB，沙盒 IO 下没有收益。**所以过订阅整段撤销，0.146 发出的 `FastDownload` 段数 / 连接数 / 缓冲口径与 0.145 完全一致**，不把本地实测变慢的改动当优化交给作者。
+⑤ **不回归**：24 MiB 真跑 SHA / 逐字节一致、仍 3 段 3 连接 4 请求；6 MiB 小文件仍 1 head + 1 整包 = 2 请求 / 1 段 / 1 线程；0.145 网页上传原生回调、0.141 ZIP 转 TXT、0.138 翻译白名单都不回归。
+⑥ `Test149`：静态口径 + headFirst 多源真跑 + 24 MiB / 6 MiB 真跑 + 如实边界，共 26 项。
+v0.145  2026-12-08 00:34:02.000226  ⏱ 微秒级
+「一直点选择文件还是没用，开了权限也没用，点的时候权限也不弹出来；作者问菜单里新增的 GitHub 入口是做什么用的」—— 0.143 / 0.144 两次都判偏，**这版从根上补**。
+① **0.144 的桥根本没执行**：截图右下角没有「✅ 文件选择已由万维局接管」状态条，就是证据。`maybeInjectGhAssist()`（网页上传桥的唯一注入点）排在 `onPageFinished` 里 `if (hotSafe) { ...; return; }` **之后**；而 `hotSafe = Prefs.isSystem(this) || Prefs.autoFallback(this)` 默认是 true（0.28 默认安全模式），于是默认配置下这一行**永远到不了**。0.48 以来的 GitHub 网页助手注入其实也一直被这个 early return 挡着，0.120 的 ghAssistMode 判空只是第二层。
+② **更根本的真因，0.48 就写在注释里却没修**：这套发版环境的编译 `android.jar` 没有 `WebChromeClient.onShowFileChooser` / `FileChooserParams`（API 21+），App 从没实现过原生文件选择回调，父类默认实现返回 false ——**所有网页的 `<input type=file>` 点了都不弹系统选择器**，GitHub 的「choose your files」自然也是死的。0.48 起用 JS 注入桥绕，桥一旦被 early return / 助手状态 / 翻译改写挡掉，就全盘失效。
+③ **这版补真回调**：用编译期桩 `android/webkit/WebChromeClient$FileChooserParams`（Java 源码类名可含 `$`，字节码描述符与 framework 完全一致）让 ecj 写出**不加 @Override**、但签名与真机 WebView 完全同构的 `onShowFileChooser(WebView, ValueCallback<Uri[]>, FileChooserParams)`。真机 framework 运行时正常回调，弹系统 `ACTION_GET_CONTENT` 选择器、支持多选与 accept 类型，结果在 `onActivityResult` 里用 `ClipData` 收集 `Uri[]` 交还 WebView；取消 / 异常一律 `onReceiveValue(null)`，否则 file input 会永久卡住。桩只进编译 classpath 与 D8 `--lib`，**不进 dex**（已验 dex 内只有引用串）。
+④ **不依赖任何注入**：原生回调不走 `onPageFinished`，因此不受安全模式 `hotSafe` / 纯净模式 `pure` / `noInject` / 翻译开关 / SPA 客户端导航影响；顺带修好**所有网站**的网页上传，不止 GitHub。0.144 那套 `webUploadBridgeJs()` 整段删除（从未生效且会与原生回调双弹选择器）。
+⑤ **菜单里那两个新增项撤了**：0.143 的「⬆ GitHub 上传文件 / 令牌直连」、0.144 的「🌐 GitHub 网页上传」连同 case 67 / 68 与「GitHub 轻加载状态」页的直达按钮全部移除，菜单回到 0.142 的状态。网页上传本来就该在网页里点，不需要 App 另开入口；令牌直连代码保留但不再从菜单暴露。
+⑥ **「开了权限也没用」讲清**：`SitePerms.FILE`（「📎 选择本机文件（网页上传）」）是 App 内的站点权限开关，**不是 Android 运行时权限**，本来就不会弹系统授权框。0.144 把它默认改成 ON；这版在原生回调里检查它，关了会明确提示去哪开，并且 `onReceiveValue(null)` 收尾。修好后点网页里的「choose your files」弹的是**系统文件选择器**。
+⑦ **翻译不再碰上传页**：截图里上传区文案（Drag files here… / or choose your files）是逐词机翻；翻译改写 DOM 会动到隐藏的 `<input type=file>` 与 `label[for]`。`TranslateGate.uploadPage()` 内置一条：github.com 的 `/upload/` 与 `/new/` 页一律保留原文，只在内存判定、不写进作者自填白名单、不改 0.138 黑白名单规则。
+⑧ **如实边界**：`onShowFileChooser` 需要真机 framework API 21+；低于 21 的设备上父类没有该方法，子类多一个方法不会被调用，网页上传仍不保证，不假装覆盖。D8 已用含桩 `--lib` 真跑通过，dex 内确认含回调描述符。沙盒对 GitHub 实测 403、无 WebView 真机，弹选择器与回传只做了编译链路 + 桩真跑验证，没假装联网上传成功。
+⑨ `Test148` 按 0.145 规格重写：桩描述符、原生回调链路、菜单无新增项、桥已删、hotSafe 不再影响、上传页不翻译、FILE 默认 ON、分段回灌与 0.143 不回归。
+v0.144  2026-12-08 00:34:02.000226  ⏱ 微秒级
+「不是令牌直连，是打开 GitHub 官网登录后，在网页里点 Add file → Upload files 一直坏，开了权限也没用」—— 0.143 判偏了，**这轮修的是网页本身**。
+① **真因一（主因）**：0.120 把菜单「GitHub 小白助手」换成「HTML 小白教程」时，`onPageFinished` 里文件选择桥的注入门禁 `if (ghAssistMode < 0 && ghFlow == FLOW_NONE) return;`从此永远为真 —— `GitHubHelper.fileBridgeJs()` 只在助手激活时下发。作者自己打开 `github.com`、登录、点上传，网页侧**根本没有文件选择桥**，`<input type=file>` 点了不弹系统选择器，表现就是「一直坏」。
+② **真因二（开了权限也没用）**：`SitePerms.FILE`（「📎 选择本机文件（网页上传）」）旧版**默认 OFF**，而那句权限检查写在 `FileBridge.pick()` 里 ——只有网页 JS 调 `WWJFile.pick()` 才会走到。桥没注入，权限开不开都白开。这版把 FILE 默认改成 ON，并在提示里写明「0.144 起网页上传桥已默认接管」。
+③ **真因三**：旧桥 `if(!e.isTrusted)return` 且只认 `e.target.tagName==='INPUT'`。GitHub 上传页是 React，前端用 `input.click()`（isTrusted=false）开选择器，点的是 label / 自定义按钮 —— 即使注入了旧桥，这两句也会把点击全丢掉。新 `GitHubHelper.webUploadBridgeJs()` 去掉 isTrusted 硬门槛、target 放宽到 label[for] / closest / 页面唯一 file input，450ms 防重入；不自动点任何按钮、不自动填内容、不自动提交，作者自己走完整网页流程。
+④ **入口解绑**：新桥放在 `ghAssistMode` 判空**之前**、对 `github.com` 主域无条件注入（不注入 githubassets / raw 等 CDN 响应），与助手是否激活完全解耦；右下角给一枚可见的「📎 选本机文件（App 接管）」兜底按钮 + 状态条，GitHub 改版也点得动。菜单新增「🌐 GitHub 网页上传」直达官网；0.143 的令牌面板改名成「⬆ GitHub 令牌直连（不打开网页 · 另一条路）」保留、不再混。
+⑤ **大小与回灌**：旧 `readPicked()` 2 MiB 上限、且一次性把整串 Base64 塞进 `evaluateJavascript`，稍大文件直接「文件读取失败」。新增 `readPickedLarge()`，网页上传分支按 GitHub 官方网页端单文件 **25 MiB**；`__wwjFileBegin / Push / Done` **分段回灌**（256 KiB/块），拼回 File 塞 `input.files` 并派发 `change` + `input`。提示改成「请在网页里点 Commit changes」，不再谎称 App 会自动提交。
+⑥ **如实边界**：这套发版环境的编译 android.jar 没有 `WebChromeClient.onShowFileChooser` / `FileChooserParams`（API 21+），所以不能靠原生回调兜底，只能走注入桥；`WWJFile` JavascriptInterface 本来就是全局注册的。25 MiB 回灌会在网页侧同时持有 Base64 串与 File 对象，超大文件可能因手机内存失败，失败就如实报错，不假装成功；令牌直连仍是 2 MiB，不跟着放大。沙盒对 GitHub 实测 403，桥用 `node --check` + JVM 分段等价真跑验证，没假装联网上传成功。
+⑦ `Test148`：新桥语法、门禁顺序、isTrusted 已去、FILE 默认 ON、25 MiB 边界、分段 Base64 拼回逐字节一致、0.143/0.142 不回归。
+v0.143  2026-12-08 00:34:02.000226  ⏱ 微秒级
+「作者发现 GitHub 无法上传文件」—— **不是令牌坏了，是入口被 0.120 一起删了**。
+① **真因**：0.120 把菜单第 38 项「GitHub 小白助手」换成「📖 HTML 小白教程」时，`tokenDialog()` / `pagesDialog()` / `publishSiteDialog()` 三个对话框全变成**零调用的死代码**；底层 `GitHubApi.putFile()` → `REQ_API_FILE` → `apiUpload()` 链路其实完好，但菜单里只剩「GitHub 轻加载状态」一个诊断页，作者根本进不去上传面板；就算找到入口，用户名与仓库名原先也只能在已下线的助手面板里填，等于永远填不上。
+② **入口恢复**：菜单追加「⬆ GitHub 上传文件 / 令牌直连（原助手入口）」（动作号 67，沿用 0.116 起 `labels.add` 末尾追加、不动 rawItems 映射的安全做法，不重演 0.48 索引错位）；「GitHub 轻加载状态」页也加同款直达按钮。`tokenDialog()` 改成**自包含面板**：用户名 / 仓库名 / 访问令牌一处填、一处存，不再依赖任何已下线面板。
+③ **新 `GitHubUpload` 准入检查**：发请求之前就把空令牌 / 令牌格式不对 / owner 与 repo 非法 / 路径 `..` 与绝对路径 / 超过 2 MiB 逐条讲清原因；401 / 403 / 404 / 409 / 422 / 429 / 断网 / 5xx 各给可动手的 GitHub 场景建议，不再只甩一句「提交文件失败」。
+④ **真修两个静默坑**：`putFile()` 旧版把取 sha 的 GET 异常**全吞掉**（`catch (Throwable ignore) { /* 404 = 新文件 */ }`），令牌没权限、断网也照样盲目 PUT；现在**只把 404 当新文件**，其余一律透传真因。Base64 改用自研 `GitHubUpload.b64()`，去掉 `android.util.Base64` 依赖，整条上传链路 JVM 可真跑。
+⑤ `GitHubApi.apiBase` 可覆盖（默认仍是 `https://api.github.com`），本地 mock HTTP 服务真跑「GET sha 404 → PUT 201」全链路：逐项核对方法 / 路径 / Bearer 令牌 / JSON 头 / Base64 解码 == 原字节 / 覆盖已有文件时 PUT 带 sha；401 不再被吞、空令牌 0 请求。
+⑥ **如实边界**：写文件（PUT `/repos/{owner}/{repo}/contents/{path}`）**必须走 REST API 且带令牌**，纯 GET 爬虫（0.139 起全链路不请求 `api.github.com`）只能读、不能写，两者互不冲突；免令牌网页全自动需要作者已在 App 内登录 GitHub。沙盒对 GitHub 域名实测 403，上传验证全用本地 mock，不假装联网成功。
+⑦ `Test147` 30 项：入口可达性、准入边界、错误人话、mock 真跑五种 HTTP 场景、爬虫零 API 与 0.138/0.141 不回归。
+v0.142  2026-12-08 00:34:02.000226  ⏱ 微秒级
+「作者给一个包，把热更新之类的 bug 都加到这里面，也就现在那个版本；另爬虫不要 API；把源码里对话式的人称指代统一成作者」—— 三方合并完成。
+① **以作者这份 `万维局浏览器_源码_UI优化版.txt`（210 文件 / 0.132 基线 + UI 设计优化 0.134 + 性能提速 0.135 + 热更新补丁 0.140）为增量基线**：逐文件核对，199 个 java 只是开头空行差异、内容本来就是同一份源码；作者**真实改动的 6 个文件**原样并入 —— `GitHubSpiderActivity.java`（UI 大改版：卡片分区 / 语义色 / 间距刻度 / 参数胶囊 / 确定进度 / 防重复点击 / 大正文查找）、`RepoCrawl.java`、`RepoQueueService.java`、`MiniJson.java`、`GitHubApi.java`、`GitHubSpider.java`。
+② **热更新补丁里真正会挂的 bug 全修**：作者包缺 `RepoClone.java`（GitHubSpider / RepoCrawl / GitHubSpiderActivity 三处都引用）、缺 `PyCodeActivity.java`（爬虫页「交给内置 Py」入口引用）、缺 `PyLite` / `PyRunner` / `PyLint` 三个零依赖 Py 支撑类；Manifest 还停在 0.132、少注册 `GitHubSpiderActivity` / `PyCodeActivity` / `RepoQueueService` 三个组件。现在 8 个新类 + 0.141 的完整 Manifest 全补齐，**216 个 java 分批 ecj 全量真编译 0 错误**。
+③ **「也就现在那个版本」**：作者版缺的 0.139 / 0.140 / 0.141 全部合入 —— 爬虫不调官方 API、ZIP 转 TXT 一个条目都不丢（目录节点成段 / 二进制 Base64 完整收 / 超大不截断 / 半截 ZIP 全收）、翻译白名单与网址黑名单、零依赖完整日常 Python、黑白名单三态与菜单入口、0.141 全部历史日志。Changelog 补齐到 142 版。
+④ **爬虫不要 API**：爬虫页头部「抓 GitHub REST / `/search/repositories`」过时注释改成「全链路不调官方 API」；爬虫链路（GitHubSpider / RepoCrawl / RepoQueueService / 爬虫页）真发请求只到 `github.com` 主页、`codeload.github.com` 整包、`raw.githubusercontent.com` 兜底，搜索走 `github.com/search?q=...&type=repositories` 网页、用户走 `?tab=repositories` 网页，`api.github.com` 一次都不请求。`GitHubApi.java` 是「令牌直连发布 Pages」的独立功能，**不属于爬虫、不会被爬虫页调用**，保留并如实标注。
